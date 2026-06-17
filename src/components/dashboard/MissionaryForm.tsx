@@ -36,23 +36,26 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
     if (result.url) setPhotoUrl(result.url);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    const formData = new FormData(e.currentTarget);
-    if (photoUrl) formData.set("photo_url", photoUrl);
+function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  setError(null);
+  
+  // Salva a referência do formulário sincronamente
+  const form = e.currentTarget; 
+  const formData = new FormData(form);
+  if (photoUrl) formData.set("photo_url", photoUrl);
 
-    startTransition(async () => {
-      const result = await createMissionary(formData);
-      if (result.error) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      e.currentTarget.reset();
-      setPhotoUrl("");
-    });
-  }
+  startTransition(async () => {
+    const result = await createMissionary(formData);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    router.refresh();
+    form.reset(); // Utiliza a referência salva
+    setPhotoUrl("");
+  });
+}
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
