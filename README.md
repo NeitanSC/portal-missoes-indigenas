@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portal de Missões Indígenas
 
-## Getting Started
+Portal web para divulgação de missões indígenas com área restrita para postagens, construído com **Next.js (App Router)**, **Tailwind CSS** e **Supabase** (Database, Auth e Storage).
 
-First, run the development server:
+## Funcionalidades
+
+- **Página pública**: perfis de missionários e feed de atualizações (timeline)
+- **Autenticação** via Supabase Auth
+- **RBAC**: roles `admin`, `missionario` e `visitante`
+- **RLS** rigoroso no PostgreSQL
+- **Middleware** protegendo rotas `/dashboard` e `/dashboard/admin`
+- **Validação** com Zod (frontend e server actions)
+- **Upload** de imagens para Supabase Storage
+
+## Configuração
+
+### 1. Supabase
+
+1. Crie um projeto em [supabase.com](https://supabase.com)
+2. No **SQL Editor**, execute o arquivo `supabase/migrations/001_schema_and_rls.sql`
+3. Em **Authentication → Providers**, habilite Email/Password
+4. Copie URL e anon key para `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Primeiro administrador
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Registre uma conta em **Authentication → Users** (ou via signup se habilitado)
+2. Execute no SQL Editor:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+UPDATE public.profiles SET role = 'admin' WHERE email = 'seu@email.com';
+```
 
-## Learn More
+### 3. Desenvolvimento
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Acesse [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura
 
-## Deploy on Vercel
+```
+src/
+├── app/                    # App Router (páginas e layouts)
+├── components/             # UI modular (público, dashboard, auth)
+├── lib/
+│   ├── actions/            # Server Actions (mutations + upload)
+│   ├── auth/rbac.ts        # Controle de acesso por role
+│   ├── supabase/           # Clientes browser/server/middleware
+│   ├── validations/        # Schemas Zod
+│   └── utils/              # Sanitização e helpers
+├── middleware.ts           # Proteção de rotas + refresh de sessão
+└── types/                  # Tipos TypeScript
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Segurança
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **XSS**: React escapa conteúdo; URLs de imagem validadas (`isSafeImageUrl`)
+- **CSRF**: Server Actions do Next.js com cookies httpOnly do Supabase SSR
+- **RLS**: políticas no banco — visitantes só leem; missionários gerenciam próprios posts; admin acesso total
+- **Validação**: Zod em login, posts, missionários e convites de usuário
+- **Storage**: uploads limitados por tipo MIME, tamanho (5MB) e pasta por usuário
+
+## Roles
+
+| Role         | Público | Posts próprios | Posts todos | Missionários | Usuários |
+|--------------|---------|----------------|-------------|--------------|----------|
+| visitante    | Leitura | —              | —           | —            | —        |
+| missionario  | Leitura | CRUD           | —           | —            | —        |
+| admin        | Leitura | CRUD           | CRUD        | CRUD         | CRUD     |
+
+## Scripts
+
+- `npm run dev` — servidor de desenvolvimento
+- `npm run build` — build de produção
+- `npm run start` — servidor de produção
+- `npm run lint` — ESLint
