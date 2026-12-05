@@ -14,6 +14,9 @@ export interface Missionary {
   name: string;
   location: string;
   photo_url: string | null;
+  email?: string | null;
+  phone?: string | null;
+  bio?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -24,7 +27,7 @@ export interface Post {
   missionary_id: string | null;
   title: string;
   content: string;
-  image_url: string | null;
+  media_urls: string[];
   created_at: string;
   updated_at: string;
 }
