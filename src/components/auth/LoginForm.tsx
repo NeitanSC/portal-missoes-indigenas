@@ -75,7 +75,7 @@ export function LoginForm() {
       setEmail(targetEmail);
       setStep("code");
       setInfo(
-        `Enviamos um e-mail para ${targetEmail}. Abra neste mesmo aparelho e toque no link de acesso (ou digite o código, se vier um). Confira também o spam.`
+        `Enviamos um e-mail para ${targetEmail}. Toque no botão "Entrar no portal" ou digite aqui o código que veio nele. Confira também o spam.`
       );
     });
   }
@@ -161,7 +161,7 @@ export function LoginForm() {
           <form onSubmit={handleCodeSubmit} className="space-y-4" noValidate>
             <Input
               name="code"
-              label="Recebeu um código? Digite aqui"
+              label="Código do e-mail"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
