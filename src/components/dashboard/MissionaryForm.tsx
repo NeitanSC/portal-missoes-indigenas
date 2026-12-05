@@ -1,22 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createMissionary, uploadImage } from "@/lib/actions";
+import { createMissionary, updateMissionary, uploadImage } from "@/lib/actions";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import type { Profile } from "@/types/database";
+import type { Missionary, Profile } from "@/types/database";
 
 interface MissionaryFormProps {
   missionarioProfiles?: Pick<Profile, "id" | "email">[];
+  /** Quando informado, o formulário edita este missionário. */
+  missionary?: Missionary;
+  onDone?: () => void;
 }
 
-export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps) {
+export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }: MissionaryFormProps) {
   const router = useRouter();
+  const uid = useId();
   const [error, setError] = useState<string | null>(null);
-  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoUrl, setPhotoUrl] = useState(missionary?.photo_url ?? "");
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
 
@@ -45,15 +49,22 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
     const form = e.currentTarget; 
     const formData = new FormData(form);
     if (photoUrl) formData.set("photo_url", photoUrl);
+    if (missionary) formData.set("id", missionary.id);
 
     startTransition(async () => {
-      const result = await createMissionary(formData);
+      const result = missionary
+        ? await updateMissionary(formData)
+        : await createMissionary(formData);
       if (result.error) {
         setError(result.error);
         return;
       }
       router.refresh();
-      form.reset(); 
+      if (missionary) {
+        onDone?.();
+        return;
+      }
+      form.reset();
       setPhotoUrl("");
     });
   }
@@ -62,31 +73,32 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && <Alert variant="error">{error}</Alert>}
 
-      <Input name="name" label="Nome" required maxLength={120} />
-      <Input name="location" label="Local de atuação" required maxLength={200} />
+      <Input id={`${uid}-name`} name="name" label="Nome" required maxLength={120} defaultValue={missionary?.name} />
+      <Input id={`${uid}-location`} name="location" label="Local de atuação" required maxLength={200} defaultValue={missionary?.location} />
 
-      {/* Novos campos opcionais adicionados com sucesso */}
-      <Input name="email" type="email" label="E-mail de contato (Opcional)" maxLength={150} />
-      <Input name="phone" type="text" label="Telefone / WhatsApp (Opcional)" maxLength={20} />
+      <Input id={`${uid}-email`} name="email" type="email" label="E-mail de contato (Opcional)" maxLength={150} defaultValue={missionary?.email ?? ""} />
+      <Input id={`${uid}-phone`} name="phone" type="text" label="Telefone / WhatsApp (Opcional)" maxLength={20} defaultValue={missionary?.phone ?? ""} />
       
       <Textarea
+        id={`${uid}-bio`}
         name="bio"
         label="Breve biografia (opcional)"
         maxLength={500}
         rows={3}
         placeholder="Conte um pouco sobre o trabalho do missionário…"
+        defaultValue={missionary?.bio ?? ""}
       />
 
       {missionarioProfiles.length > 0 && (
         <div className="space-y-1">
-          <label htmlFor="profile_id" className="block text-sm font-medium text-stone-700">
+          <label htmlFor={`${uid}-profile`} className="block text-sm font-medium text-stone-700">
             Vincular conta (opcional)
           </label>
           <select
-            id="profile_id"
+            id={`${uid}-profile`}
             name="profile_id"
             className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-            defaultValue=""
+            defaultValue={missionary?.profile_id ?? ""}
           >
             <option value="">Nenhuma</option>
             {missionarioProfiles.map((p) => (
@@ -99,22 +111,26 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
       )}
 
       <div className="space-y-1">
-        <label htmlFor="photo" className="block text-sm font-medium text-stone-700">
+        <label htmlFor={`${uid}-photo`} className="block text-sm font-medium text-stone-700">
           Foto
         </label>
         <input
-          id="photo"
+          id={`${uid}-photo`}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={handlePhotoChange}
           disabled={isUploading}
           className="block w-full text-sm text-stone-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
         />
-        {isUploading && <p className="text-sm text-stone-500">Enviando imagem...</p>}
+        {isUploading && <p className="text-sm text-stone-500">Enviando imagem…</p>}
+        {photoUrl && !isUploading && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoUrl} alt="Prévia da foto" className="mt-2 h-24 w-24 rounded-lg object-cover" />
+        )}
       </div>
 
-      <Button type="submit" isLoading={isPending} className="w-full">
-        Cadastrar missionário
+      <Button type="submit" isLoading={isPending} disabled={isUploading} className="w-full">
+        {missionary ? "Salvar alterações" : "Cadastrar missionário"}
       </Button>
     </form>
   );

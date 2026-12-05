@@ -32,8 +32,11 @@ No painel do Supabase:
 
 1. **Authentication → Sign In / Providers → Email**: deixe *Email* ligado e
    **desligue “Allow new users to sign up”** (cadastro público fechado).
-2. **Authentication → Emails → Templates → Magic Link**: troque o corpo para mostrar
-   o código, por exemplo:
+2. **(Opcional, exige SMTP próprio — passo 5)** Sem SMTP próprio o Supabase não deixa
+   editar os modelos e o e-mail traz um **link de acesso** (o portal já funciona assim:
+   a pessoa abre o e-mail no mesmo aparelho e toca no link). Com SMTP configurado, em
+   **Authentication → Emails → Templates → Magic link or OTP** troque o corpo para
+   mostrar também o código, por exemplo:
    ```html
    <h2>Seu código de acesso</h2>
    <p>Use este código para entrar no Portal de Missões Indígenas:</p>
@@ -42,12 +45,12 @@ No painel do Supabase:
    ```
 3. **Authentication → URL Configuration**: *Site URL* = URL de produção, e em
    *Redirect URLs* adicione `https://SEU-DOMINIO/auth/callback` e
-   `http://localhost:3000/auth/callback`.
+   `http://localhost:*/**` (desenvolvimento).
 4. **Google**: crie um *OAuth Client ID* (tipo Web) no Google Cloud Console com o
    redirect `https://SEU-PROJETO.supabase.co/auth/v1/callback`, e cole o Client ID e
    o Secret em **Authentication → Providers → Google**.
-5. **E-mail em produção**: o envio padrão do Supabase tem limite baixo de e-mails
-   por hora. Configure um SMTP próprio (Resend, Brevo etc.) em
+5. **E-mail em produção**: o envio padrão do Supabase só manda poucos e-mails por
+   hora (e só para membros do time do projeto em contas novas). Configure um SMTP próprio (Resend, Brevo etc.) em
    **Authentication → Emails → SMTP Settings**.
 
 ### 3. Primeiro administrador
