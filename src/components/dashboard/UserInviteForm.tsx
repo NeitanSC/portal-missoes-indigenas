@@ -21,7 +21,8 @@ export function UserInviteForm({ users }: UserInviteFormProps) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
 
     startTransition(async () => {
       const result = await updateUserRole(formData);
@@ -30,7 +31,7 @@ export function UserInviteForm({ users }: UserInviteFormProps) {
         return;
       }
       setSuccess("Permissão atualizada com sucesso.");
-      e.currentTarget.reset();
+      form.reset();
     });
   }
 

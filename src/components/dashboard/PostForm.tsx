@@ -2,52 +2,37 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createPost, uploadImage } from "@/lib/actions";
+import { createPost, updatePost } from "@/lib/actions";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import type { Missionary } from "@/types/database";
+import { ImageUploader } from "@/components/dashboard/ImageUploader";
+import type { Missionary, Post } from "@/types/database";
 
 interface PostFormProps {
   missionaries: Missionary[];
   defaultMissionaryId?: string | null;
+  /** Quando informado, o formulário edita esta postagem. */
+  post?: Post;
 }
 
-export function PostForm({ missionaries, defaultMissionaryId }: PostFormProps) {
+export function PostForm({ missionaries, defaultMissionaryId, post }: PostFormProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState("");
-  const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
-
-  async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    setError(null);
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const result = await uploadImage(formData, "post-images");
-    setIsUploading(false);
-
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    if (result.url) setImageUrl(result.url);
-  }
+  const [isPending, startTransition] = useTransition();
+  const isEdit = Boolean(post);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const formData = new FormData(e.currentTarget);
-    if (imageUrl) formData.set("image_url", imageUrl);
+    if (post) formData.set("id", post.id);
 
     startTransition(async () => {
-      const result = await createPost(formData);
+      const result = isEdit ? await updatePost(formData) : await createPost(formData);
       if (result.error) {
         setError(result.error);
         return;
@@ -58,51 +43,55 @@ export function PostForm({ missionaries, defaultMissionaryId }: PostFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {error && <Alert variant="error">{error}</Alert>}
 
-      <Input name="title" label="Título" required maxLength={200} />
-      <Textarea name="content" label="Conteúdo" required rows={8} maxLength={10000} />
+      <Input
+        name="title"
+        label="Título"
+        required
+        maxLength={200}
+        defaultValue={post?.title}
+        placeholder="Ex.: Pedido de oração pela aldeia…"
+      />
+      <Textarea
+        name="content"
+        label="Conteúdo"
+        required
+        rows={8}
+        maxLength={10000}
+        defaultValue={post?.content}
+      />
 
       {missionaries.length > 0 && (
-        <div className="space-y-1">
-          <label htmlFor="missionary_id" className="block text-sm font-medium text-stone-700">
-            Missionário (opcional)
-          </label>
-          <select
-            id="missionary_id"
-            name="missionary_id"
-            defaultValue={defaultMissionaryId ?? ""}
-            className="w-full rounded-lg border border-stone-300 px-3 py-2"
-          >
-            <option value="">Nenhum</option>
-            {missionaries.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} — {m.location}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          name="missionary_id"
+          label="Missionário (opcional)"
+          defaultValue={post?.missionary_id ?? defaultMissionaryId ?? ""}
+        >
+          <option value="">Nenhum</option>
+          {missionaries.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} — {m.location}
+            </option>
+          ))}
+        </Select>
       )}
 
-      <div className="space-y-1">
-        <label htmlFor="image" className="block text-sm font-medium text-stone-700">
-          Imagem (opcional)
-        </label>
-        <input
-          id="image"
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          onChange={handleImageChange}
-          disabled={isUploading}
-          className="block w-full text-sm"
-        />
-        {isUploading && <p className="text-sm text-stone-500">Enviando imagem...</p>}
-        {imageUrl && <p className="text-sm text-emerald-700">Imagem anexada com sucesso.</p>}
-      </div>
+      <ImageUploader
+        name="media_urls"
+        initialUrls={post?.media_urls ?? []}
+        onError={setError}
+        onUploadingChange={setIsUploading}
+      />
 
-      <Button type="submit" isLoading={isPending}>
-        Publicar
+      <Button
+        type="submit"
+        isLoading={isPending}
+        disabled={isUploading}
+        className="w-full sm:w-auto"
+      >
+        {isEdit ? "Salvar alterações" : "Publicar"}
       </Button>
     </form>
   );

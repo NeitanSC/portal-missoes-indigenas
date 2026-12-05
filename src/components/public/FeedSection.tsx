@@ -13,6 +13,30 @@ function formatDate(dateString: string) {
   }).format(new Date(dateString));
 }
 
+function PostGallery({ urls }: { urls: string[] }) {
+  if (urls.length === 0) return null;
+  if (urls.length === 1) {
+    return (
+      <div className="mt-4 overflow-hidden rounded-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={urls[0]} alt="" className="max-h-96 w-full object-cover" loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {urls.map((url) => (
+        <li key={url} className="aspect-square overflow-hidden rounded-lg bg-stone-100">
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt="" className="h-full w-full object-cover transition-transform hover:scale-105" loading="lazy" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function FeedSection({ posts }: FeedSectionProps) {
   return (
     <section id="atualizacoes" className="scroll-mt-24 py-16">
@@ -48,17 +72,7 @@ export function FeedSection({ posts }: FeedSectionProps) {
                     )}
                   </header>
                   <p className="whitespace-pre-wrap text-stone-700">{post.content}</p>
-                  {isSafeImageUrl(post.image_url) && (
-                    <div className="mt-4 overflow-hidden rounded-lg">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={post.image_url!}
-                        alt=""
-                        className="max-h-96 w-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
+                  <PostGallery urls={(post.media_urls ?? []).filter(isSafeImageUrl)} />
                 </article>
               </li>
             ))}
