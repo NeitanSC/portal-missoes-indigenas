@@ -32,19 +32,21 @@ No painel do Supabase:
 
 1. **Authentication → Sign In / Providers → Email**: deixe *Email* ligado e
    **desligue “Allow new users to sign up”** (cadastro público fechado).
-2. **(Opcional, exige SMTP próprio — passo 5)** Sem SMTP próprio o Supabase não deixa
-   editar os modelos e o e-mail traz um **link de acesso** (o portal já funciona assim:
-   a pessoa abre o e-mail no mesmo aparelho e toca no link). Com SMTP configurado, em
-   **Authentication → Emails → Templates → Magic link or OTP** troque o corpo para
-   mostrar também o código, por exemplo:
+2. **Modelo do e-mail (exige SMTP próprio — passo 5)**: em
+   **Authentication → Emails → Templates → Magic link or OTP**, assunto
+   `Seu acesso ao Portal de Missões Indígenas` e corpo abaixo. O link usa `token_hash`,
+   então funciona mesmo se a pessoa abrir o e-mail em outro navegador ou aparelho
+   (o link padrão do Supabase só funciona no mesmo navegador em que foi pedido).
    ```html
-   <h2>Seu código de acesso</h2>
-   <p>Use este código para entrar no Portal de Missões Indígenas:</p>
+   <h2>Seu acesso ao Portal de Missões Indígenas</h2>
+   <p>Toque no botão abaixo para entrar. Pode abrir em qualquer aparelho ou navegador.</p>
+   <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:12px 24px;background:#047857;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:bold">Entrar no portal</a></p>
+   <p>Ou digite este código na tela de login:</p>
    <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
-   <p>Ele expira em 1 hora. Se não foi você, ignore este e-mail.</p>
+   <p style="color:#78716c;font-size:13px">O link e o código valem por 1 hora e só podem ser usados uma vez. Se não foi você que pediu, ignore este e-mail.</p>
    ```
 3. **Authentication → URL Configuration**: *Site URL* = URL de produção, e em
-   *Redirect URLs* adicione `https://SEU-DOMINIO/auth/callback` e
+   *Redirect URLs* adicione `https://SEU-DOMINIO/**` e
    `http://localhost:*/**` (desenvolvimento).
 4. **Google**: crie um *OAuth Client ID* (tipo Web) no Google Cloud Console com o
    redirect `https://SEU-PROJETO.supabase.co/auth/v1/callback`, e cole o Client ID e
