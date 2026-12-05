@@ -24,6 +24,7 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
     if (!file) return;
 
     setIsUploading(true);
+    setError(null);
     const formData = new FormData();
     formData.append("file", file);
     const result = await uploadImage(formData, "missionary-photos");
@@ -36,26 +37,25 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
     if (result.url) setPhotoUrl(result.url);
   }
 
-function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-  e.preventDefault();
-  setError(null);
-  
-  // Salva a referência do formulário sincronamente
-  const form = e.currentTarget; 
-  const formData = new FormData(form);
-  if (photoUrl) formData.set("photo_url", photoUrl);
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    
+    const form = e.currentTarget; 
+    const formData = new FormData(form);
+    if (photoUrl) formData.set("photo_url", photoUrl);
 
-  startTransition(async () => {
-    const result = await createMissionary(formData);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    router.refresh();
-    form.reset(); // Utiliza a referência salva
-    setPhotoUrl("");
-  });
-}
+    startTransition(async () => {
+      const result = await createMissionary(formData);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+      form.reset(); 
+      setPhotoUrl("");
+    });
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -63,6 +63,24 @@ function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 
       <Input name="name" label="Nome" required maxLength={120} />
       <Input name="location" label="Local de atuação" required maxLength={200} />
+
+      {/* Novos campos opcionais adicionados com sucesso */}
+      <Input name="email" type="email" label="E-mail de contato (Opcional)" maxLength={150} />
+      <Input name="phone" type="text" label="Telefone / WhatsApp (Opcional)" maxLength={20} />
+      
+      <div className="space-y-1">
+        <label htmlFor="bio" className="block text-sm font-medium text-stone-700">
+          Breve Biografia (Opcional)
+        </label>
+        <textarea
+          id="bio"
+          name="bio"
+          maxLength={500}
+          rows={3}
+          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          placeholder="Conte um pouco sobre o trabalho do missionário..."
+        />
+      </div>
 
       {missionarioProfiles.length > 0 && (
         <div className="space-y-1">
@@ -72,7 +90,7 @@ function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
           <select
             id="profile_id"
             name="profile_id"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             defaultValue=""
           >
             <option value="">Nenhuma</option>
@@ -95,12 +113,12 @@ function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
           accept="image/jpeg,image/png,image/webp"
           onChange={handlePhotoChange}
           disabled={isUploading}
-          className="block w-full text-sm"
+          className="block w-full text-sm text-stone-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
         />
-        {isUploading && <p className="text-sm text-stone-500">Enviando...</p>}
+        {isUploading && <p className="text-sm text-stone-500">Enviando imagem...</p>}
       </div>
 
-      <Button type="submit" isLoading={isPending}>
+      <Button type="submit" isLoading={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white w-full">
         Cadastrar missionário
       </Button>
     </form>

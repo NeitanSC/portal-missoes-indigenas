@@ -18,6 +18,25 @@ export const missionarySchema = z.object({
     .nullable()
     .or(z.literal("")),
   profile_id: z.string().uuid("ID de perfil inválido").optional().nullable(),
+  email: z
+    .string()
+    .email("E-mail inválido")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  phone: z
+    .string()
+    .min(8, "Telefone muito curto")
+    .max(20, "Telefone muito longo")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  bio: z
+    .string()
+    .max(500, "Biografia deve ter no máximo 500 caracteres")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
 });
 
 export type MissionaryInput = z.infer<typeof missionarySchema>;
