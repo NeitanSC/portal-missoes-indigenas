@@ -11,9 +11,6 @@ interface EditPostPageProps {
 export default async function EditPostPage({ params }: EditPostPageProps) {
   const { id } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   const [{ data: post }, { data: missionaries }] = await Promise.all([
     supabase.from("posts").select("*").eq("id", id).single(),

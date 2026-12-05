@@ -17,12 +17,12 @@ export function HeroSection() {
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link href="#missoes">
-            <Button size="lg" className="bg-emerald-600 text-emerald-900 hover:bg-emerald-50">
+            <Button size="lg" className="bg-white text-emerald-900 hover:bg-emerald-50">
               Ver missões
             </Button>
           </Link>
           <Link href="#atualizacoes">
-            <Button size="lg" variant="ghost" className="text-white hover:bg-white/10">
+            <Button size="lg" variant="ghost" className="text-white ring-1 ring-white/40 hover:bg-white/10">
               Ver atualizações
             </Button>
           </Link>

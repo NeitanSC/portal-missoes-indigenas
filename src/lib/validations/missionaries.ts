@@ -20,12 +20,14 @@ export const missionarySchema = z.object({
   profile_id: z.string().uuid("ID de perfil inválido").optional().nullable(),
   email: z
     .string()
+    .trim()
     .email("E-mail inválido")
     .optional()
     .nullable()
     .or(z.literal("")),
   phone: z
     .string()
+    .trim()
     .min(8, "Telefone muito curto")
     .max(20, "Telefone muito longo")
     .optional()
@@ -33,6 +35,7 @@ export const missionarySchema = z.object({
     .or(z.literal("")),
   bio: z
     .string()
+    .trim()
     .max(500, "Biografia deve ter no máximo 500 caracteres")
     .optional()
     .nullable()

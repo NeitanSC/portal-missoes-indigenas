@@ -47,7 +47,7 @@ export async function createPost(formData: FormData) {
   const parsed = postSchema.safeParse({
     title: formData.get("title"),
     content: formData.get("content"),
-    image_url: formData.get("image_url") || null,
+    media_urls: formData.getAll("media_urls").filter((v) => typeof v === "string" && v),
     missionary_id: formData.get("missionary_id") || null,
   });
 
@@ -55,8 +55,8 @@ export async function createPost(formData: FormData) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
-  const imageUrl = parsed.data.image_url || null;
-  if (imageUrl && !isSafeImageUrl(imageUrl)) {
+  const mediaUrls = parsed.data.media_urls;
+  if (mediaUrls.some((url) => !isSafeImageUrl(url))) {
     return { error: "URL de imagem não permitida" };
   }
 
@@ -64,7 +64,7 @@ export async function createPost(formData: FormData) {
   const { error } = await supabase.from("posts").insert({
     title: parsed.data.title,
     content: parsed.data.content,
-    image_url: imageUrl,
+    media_urls: mediaUrls,
     missionary_id: parsed.data.missionary_id || null,
     author_id: auth.profile.id,
   });
@@ -87,7 +87,7 @@ export async function updatePost(formData: FormData) {
     id: formData.get("id"),
     title: formData.get("title"),
     content: formData.get("content"),
-    image_url: formData.get("image_url") || null,
+    media_urls: formData.getAll("media_urls").filter((v) => typeof v === "string" && v),
     missionary_id: formData.get("missionary_id") || null,
   });
 
@@ -95,8 +95,8 @@ export async function updatePost(formData: FormData) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
-  const imageUrl = parsed.data.image_url || null;
-  if (imageUrl && !isSafeImageUrl(imageUrl)) {
+  const mediaUrls = parsed.data.media_urls;
+  if (mediaUrls.some((url) => !isSafeImageUrl(url))) {
     return { error: "URL de imagem não permitida" };
   }
 
@@ -106,7 +106,7 @@ export async function updatePost(formData: FormData) {
     .update({
       title: parsed.data.title,
       content: parsed.data.content,
-      image_url: imageUrl,
+      media_urls: mediaUrls,
       missionary_id: parsed.data.missionary_id || null,
     })
     .eq("id", parsed.data.id);
@@ -147,6 +147,9 @@ export async function createMissionary(formData: FormData) {
     location: formData.get("location"),
     photo_url: formData.get("photo_url") || null,
     profile_id: formData.get("profile_id") || null,
+    email: formData.get("email") || null,
+    phone: formData.get("phone") || null,
+    bio: formData.get("bio") || null,
   });
 
   if (!parsed.success) {
@@ -164,6 +167,9 @@ export async function createMissionary(formData: FormData) {
     location: parsed.data.location,
     photo_url: photoUrl,
     profile_id: parsed.data.profile_id || null,
+    email: parsed.data.email || null,
+    phone: parsed.data.phone || null,
+    bio: parsed.data.bio || null,
   });
 
   if (error) return { error: error.message };
@@ -186,6 +192,9 @@ export async function updateMissionary(formData: FormData) {
     location: formData.get("location"),
     photo_url: formData.get("photo_url") || null,
     profile_id: formData.get("profile_id") || null,
+    email: formData.get("email") || null,
+    phone: formData.get("phone") || null,
+    bio: formData.get("bio") || null,
   });
 
   if (!parsed.success) {
@@ -205,6 +214,9 @@ export async function updateMissionary(formData: FormData) {
       location: parsed.data.location,
       photo_url: photoUrl,
       profile_id: parsed.data.profile_id || null,
+      email: parsed.data.email || null,
+      phone: parsed.data.phone || null,
+      bio: parsed.data.bio || null,
     })
     .eq("id", parsed.data.id);
 

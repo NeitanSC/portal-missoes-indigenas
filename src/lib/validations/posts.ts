@@ -11,12 +11,10 @@ export const postSchema = z.object({
     .trim()
     .min(10, "Conteúdo deve ter pelo menos 10 caracteres")
     .max(10000, "Conteúdo deve ter no máximo 10000 caracteres"),
-  image_url: z
-    .string()
-    .url("URL de imagem inválida")
-    .optional()
-    .nullable()
-    .or(z.literal("")),
+  media_urls: z
+    .array(z.string().url("URL de imagem inválida"))
+    .max(10, "Máximo de 10 imagens por postagem")
+    .default([]),
   missionary_id: z.string().uuid("ID de missionário inválido").optional().nullable(),
 });
 

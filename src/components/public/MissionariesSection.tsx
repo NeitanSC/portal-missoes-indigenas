@@ -47,6 +47,11 @@ export function MissionariesSection({ missionaries }: MissionariesSectionProps) 
                     {missionary.name}
                   </h3>
                   <p className="mt-1 text-sm text-emerald-800">{missionary.location}</p>
+                  {missionary.bio && (
+                    <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-stone-600">
+                      {missionary.bio}
+                    </p>
+                  )}
                 </div>
               </article>
             ))}
