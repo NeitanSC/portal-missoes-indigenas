@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="mt-auto bg-emerald-950 text-emerald-100">
@@ -8,7 +10,10 @@ export function Footer() {
           Compartilhando o trabalho missionário entre os povos originários.
         </p>
         <p className="mt-4 text-xs text-emerald-300/60">
-          © {new Date().getFullYear()} · Todos os direitos reservados
+          © {new Date().getFullYear()} · Todos os direitos reservados ·{" "}
+          <Link href="/privacidade" className="underline-offset-2 hover:text-emerald-100 hover:underline">
+            Privacidade
+          </Link>
         </p>
       </div>
     </footer>
