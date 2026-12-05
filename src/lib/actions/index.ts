@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { canManageMissionaries, canManagePosts, canManageUsers } from "@/lib/auth/rbac";
 import { postSchema, postUpdateSchema } from "@/lib/validations/posts";
 import {
@@ -244,6 +245,10 @@ export async function deleteMissionary(id: string) {
   return { success: true };
 }
 
+/**
+ * Convida/autoriza um usuário: se o e-mail ainda não tem conta, cria a conta
+ * (já confirmada) para que a pessoa entre com o código por e-mail ou Google.
+ */
 export async function updateUserRole(formData: FormData) {
   const auth = await getAuthenticatedProfile();
   if ("error" in auth) return { error: auth.error };
@@ -260,29 +265,51 @@ export async function updateUserRole(formData: FormData) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
-  const supabase = await createClient();
-  const { data: targetProfile, error: findError } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("email", parsed.data.email)
-    .single();
-
-  if (findError || !targetProfile) {
-    return {
-      error:
-        "Usuário não encontrado. A pessoa precisa criar uma conta antes de receber permissão.",
-    };
+  const { email, role } = parsed.data;
+  if (email === auth.profile.email.toLowerCase() && role !== "admin") {
+    return { error: "Você não pode remover o seu próprio acesso de administrador." };
   }
 
-  const { error } = await supabase
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return { error: "Servidor sem SUPABASE_SERVICE_ROLE_KEY configurada." };
+  }
+
+  const { data: existing } = await admin
     .from("profiles")
-    .update({ role: parsed.data.role })
-    .eq("id", targetProfile.id);
+    .select("id")
+    .ilike("email", email)
+    .maybeSingle();
+
+  let userId = existing?.id as string | undefined;
+  let created = false;
+
+  if (!userId) {
+    if (role === "visitante") {
+      return { error: "Este e-mail não tem conta para remover o acesso." };
+    }
+    const { data: newUser, error: createError } = await admin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+    });
+    if (createError || !newUser.user) {
+      return { error: createError?.message ?? "Não foi possível criar a conta." };
+    }
+    userId = newUser.user.id;
+    created = true;
+  }
+
+  const { error } = await admin
+    .from("profiles")
+    .upsert({ id: userId, email, role }, { onConflict: "id" });
 
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard/admin/users");
-  return { success: true };
+  revalidatePath("/dashboard/admin/missionaries");
+  return { success: true, created };
 }
 
 export async function signOut() {
