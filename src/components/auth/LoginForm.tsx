@@ -7,13 +7,19 @@ import { loginSchema } from "@/lib/validations/users";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import { Card } from "@/components/ui/Card";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") ?? "/dashboard";
-  const [error, setError] = useState<string | null>(null);
+  const urlError = searchParams.get("error");
+  const [error, setError] = useState<string | null>(
+    urlError === "forbidden"
+      ? "Sua conta ainda não tem acesso. Peça ao administrador para liberar."
+      : urlError === "auth"
+        ? "Não foi possível concluir o login. Tente novamente."
+        : null
+  );
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -46,8 +52,11 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
-      <h1 className="mb-6 text-2xl font-bold text-stone-900">Área restrita</h1>
+    <div>
+      <h1 className="font-display text-3xl font-semibold text-stone-900">Entrar</h1>
+      <p className="mb-8 mt-2 text-sm text-stone-600">
+        Área dos missionários e da administração do portal.
+      </p>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <Alert variant="error">{error}</Alert>}
         <Input name="email" label="E-mail" type="email" required autoComplete="email" />
@@ -62,6 +71,6 @@ export function LoginForm() {
           Entrar
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }

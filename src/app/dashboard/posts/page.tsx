@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PostList } from "@/components/dashboard/PostList";
-import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import type { Post } from "@/types/database";
 
 export default async function PostsPage() {
@@ -18,11 +17,11 @@ export default async function PostsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-stone-900">Minhas postagens</h1>
-        <Link href="/dashboard/posts/new">
-          <Button size="sm">Nova postagem</Button>
-        </Link>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-semibold text-stone-900">Minhas postagens</h1>
+        <ButtonLink href="/dashboard/posts/new" size="sm">
+          Nova postagem
+        </ButtonLink>
       </div>
       <PostList posts={(posts ?? []) as Post[]} />
     </div>

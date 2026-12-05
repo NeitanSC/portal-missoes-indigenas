@@ -27,7 +27,7 @@ export default async function AdminMissionariesPage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-bold text-stone-900">Missionários</h1>
+        <h1 className="font-display text-3xl font-semibold text-stone-900">Missionários</h1>
         <p className="mt-1 text-stone-600">
           Cadastre perfis exibidos na página pública e vincule contas de usuários.
         </p>

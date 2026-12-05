@@ -1,8 +1,15 @@
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-stone-200 bg-stone-50">
-      <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-stone-500">
-        <p>Portal de Missões Indígenas — Compartilhando o trabalho entre as nações.</p>
+    <footer className="mt-auto bg-emerald-950 text-emerald-100">
+      <div className="faixa-grafismo h-2 opacity-60" aria-hidden />
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-10 text-center text-sm">
+        <p className="font-display text-base text-white">Portal de Missões Indígenas</p>
+        <p className="text-emerald-200/80">
+          Compartilhando o trabalho missionário entre os povos originários.
+        </p>
+        <p className="mt-4 text-xs text-emerald-300/60">
+          © {new Date().getFullYear()} · Todos os direitos reservados
+        </p>
       </div>
     </footer>
   );

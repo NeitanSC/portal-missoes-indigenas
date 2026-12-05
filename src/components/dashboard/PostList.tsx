@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { deletePost } from "@/lib/actions";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { Post } from "@/types/database";
 
@@ -49,17 +49,15 @@ export function PostList({ posts }: PostListProps) {
       {posts.map((post) => (
         <li key={post.id}>
           <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-stone-500">{formatDate(post.created_at)}</p>
               <h3 className="font-semibold text-stone-900">{post.title}</h3>
               <p className="line-clamp-2 text-sm text-stone-600">{post.content}</p>
             </div>
             <div className="flex shrink-0 gap-2">
-              <Link href={`/dashboard/posts/${post.id}/edit`}>
-                <Button variant="secondary" size="sm">
-                  Editar
-                </Button>
-              </Link>
+              <ButtonLink href={`/dashboard/posts/${post.id}/edit`} variant="secondary" size="sm">
+                Editar
+              </ButtonLink>
               <Button
                 variant="danger"
                 size="sm"

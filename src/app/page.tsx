@@ -41,7 +41,7 @@ export default async function HomePage() {
     <>
       <Header />
       <main>
-        <HeroSection />
+        <HeroSection missionaryCount={missionaries.length} postCount={posts.length} />
         <MissionariesSection missionaries={missionaries} />
         <FeedSection posts={posts} />
       </main>
