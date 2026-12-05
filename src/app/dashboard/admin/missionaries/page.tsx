@@ -44,6 +44,7 @@ export default async function AdminMissionariesPage() {
         <h2 className="mb-4 font-semibold">Cadastrados</h2>
         <MissionaryList
           missionaries={(missionaries ?? []) as MissionaryWithProfile[]}
+          missionarioProfiles={(profiles ?? []) as Pick<Profile, "id" | "email">[]}
         />
       </div>
     </div>

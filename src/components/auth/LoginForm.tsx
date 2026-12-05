@@ -38,6 +38,12 @@ export function LoginForm() {
   const [info, setInfo] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  function callbackUrl() {
+    const url = new URL("/auth/callback", window.location.origin);
+    url.searchParams.set("next", redirect);
+    return url.toString();
+  }
+
   function sendCode(targetEmail: string) {
     setError(null);
     setInfo(null);
@@ -45,8 +51,13 @@ export function LoginForm() {
       const supabase = createClient();
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: targetEmail,
-        // Só entra quem o administrador já cadastrou.
-        options: { shouldCreateUser: false },
+        options: {
+          // Só entra quem o administrador já cadastrou.
+          shouldCreateUser: false,
+          // O e-mail padrão do Supabase traz um link; com SMTP próprio e o
+          // modelo do README, traz também o código de 6 dígitos.
+          emailRedirectTo: callbackUrl(),
+        },
       });
 
       if (otpError) {
@@ -63,7 +74,9 @@ export function LoginForm() {
 
       setEmail(targetEmail);
       setStep("code");
-      setInfo(`Enviamos um código para ${targetEmail}. Confira também o spam.`);
+      setInfo(
+        `Enviamos um e-mail para ${targetEmail}. Abra neste mesmo aparelho e toque no link de acesso (ou digite o código, se vier um). Confira também o spam.`
+      );
     });
   }
 
@@ -108,11 +121,9 @@ export function LoginForm() {
     setError(null);
     startTransition(async () => {
       const supabase = createClient();
-      const callback = new URL("/auth/callback", window.location.origin);
-      callback.searchParams.set("next", redirect);
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: callback.toString() },
+        options: { redirectTo: callbackUrl() },
       });
       if (oauthError) setError("Não foi possível entrar com o Google.");
     });
@@ -123,7 +134,7 @@ export function LoginForm() {
       <h1 className="font-display text-3xl font-semibold text-stone-900">Entrar</h1>
       <p className="mb-8 mt-2 text-sm text-stone-600">
         Área dos missionários e da administração do portal. Sem senha: enviamos
-        um código para o seu e-mail.
+        um link de acesso para o seu e-mail.
       </p>
 
       <div className="space-y-4">
@@ -143,14 +154,14 @@ export function LoginForm() {
               placeholder="voce@exemplo.com"
             />
             <Button type="submit" className="w-full" isLoading={isPending}>
-              Receber código
+              Receber link de acesso
             </Button>
           </form>
         ) : (
           <form onSubmit={handleCodeSubmit} className="space-y-4" noValidate>
             <Input
               name="code"
-              label="Código recebido"
+              label="Recebeu um código? Digite aqui"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
@@ -181,7 +192,7 @@ export function LoginForm() {
                 disabled={isPending}
                 className="font-medium text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
               >
-                Reenviar código
+                Reenviar e-mail
               </button>
             </div>
           </form>

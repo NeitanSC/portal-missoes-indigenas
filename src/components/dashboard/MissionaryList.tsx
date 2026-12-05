@@ -1,20 +1,23 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMissionary } from "@/lib/actions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { isSafeImageUrl } from "@/lib/utils/sanitize";
-import type { MissionaryWithProfile } from "@/types/database";
+import { MissionaryForm } from "@/components/dashboard/MissionaryForm";
+import type { MissionaryWithProfile, Profile } from "@/types/database";
 
 interface MissionaryListProps {
   missionaries: MissionaryWithProfile[];
+  missionarioProfiles?: Pick<Profile, "id" | "email">[];
 }
 
-export function MissionaryList({ missionaries }: MissionaryListProps) {
+export function MissionaryList({ missionaries, missionarioProfiles = [] }: MissionaryListProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   function handleDelete(id: string) {
     if (!confirm("Excluir este missionário?")) return;
@@ -31,8 +34,28 @@ export function MissionaryList({ missionaries }: MissionaryListProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {missionaries.map((m) => (
-        <li key={m.id}>
+        <li key={m.id} className={editingId === m.id ? "sm:col-span-2" : undefined}>
           <Card>
+            {editingId === m.id ? (
+              <>
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="font-semibold">Editar {m.name}</h3>
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(null)}
+                    className="text-sm text-stone-500 hover:text-stone-800"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+                <MissionaryForm
+                  missionary={m}
+                  missionarioProfiles={missionarioProfiles}
+                  onDone={() => setEditingId(null)}
+                />
+              </>
+            ) : (
+              <>
             <div className="flex gap-4">
               <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-stone-200">
                 {isSafeImageUrl(m.photo_url) ? (
@@ -52,7 +75,11 @@ export function MissionaryList({ missionaries }: MissionaryListProps) {
                 )}
               </div>
             </div>
-            <div className="mt-4">
+            {m.bio && <p className="mt-3 line-clamp-2 text-sm text-stone-600">{m.bio}</p>}
+            <div className="mt-4 flex gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setEditingId(m.id)}>
+                Editar
+              </Button>
               <Button
                 variant="danger"
                 size="sm"
@@ -62,6 +89,8 @@ export function MissionaryList({ missionaries }: MissionaryListProps) {
                 Excluir
               </Button>
             </div>
+              </>
+            )}
           </Card>
         </li>
       ))}
