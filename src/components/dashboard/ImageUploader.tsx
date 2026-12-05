@@ -66,7 +66,7 @@ export function ImageUploader({
               <button
                 type="button"
                 onClick={() => setUrls((prev) => prev.filter((u) => u !== url))}
-                className="absolute right-1 top-1 rounded-full bg-stone-900/70 px-2 py-0.5 text-xs font-medium text-white hover:bg-red-600"
+                className="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white hover:bg-red-600"
                 aria-label={`Remover foto ${i + 1}`}
               >
                 Remover

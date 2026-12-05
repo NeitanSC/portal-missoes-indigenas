@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -22,7 +23,8 @@ export function Logo({ className = "" }: { className?: string }) {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/85 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-surface/85 backdrop-blur">
+      <div className="faixa-grafismo absolute inset-x-0 bottom-0 h-1.5 translate-y-full opacity-40" aria-hidden />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Logo />
         <nav className="flex items-center gap-1 sm:gap-2">
@@ -38,6 +40,7 @@ export function Header() {
           >
             Atualizações
           </Link>
+          <ThemeToggle />
           <ButtonLink href="/login" size="sm" variant="secondary">
             Entrar
           </ButtonLink>

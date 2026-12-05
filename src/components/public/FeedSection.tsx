@@ -1,5 +1,6 @@
 import { isSafeImageUrl } from "@/lib/utils/sanitize";
 import { SectionHeading } from "@/components/public/SectionHeading";
+import { Cantos, Divisor } from "@/components/ui/Ornamentos";
 import type { PostWithAuthor } from "@/types/database";
 
 interface FeedSectionProps {
@@ -40,7 +41,8 @@ function PostGallery({ urls }: { urls: string[] }) {
 
 export function FeedSection({ posts }: FeedSectionProps) {
   return (
-    <section id="atualizacoes" className="scroll-mt-20 border-t border-stone-200 bg-white py-16 sm:py-24">
+    <section id="atualizacoes" className="relative scroll-mt-20 border-t border-stone-200 bg-surface py-16 sm:py-24">
+      <Divisor className="absolute inset-x-0 top-0 -translate-y-1/2" />
       <div className="mx-auto max-w-3xl px-4">
         <SectionHeading
           eyebrow="Notícias do campo"
@@ -56,8 +58,9 @@ export function FeedSection({ posts }: FeedSectionProps) {
           <ol className="relative space-y-8 border-l-2 border-emerald-100 pl-6 sm:pl-8">
             {posts.map((post) => (
               <li key={post.id} className="relative">
-                <span className="absolute -left-[33px] top-6 h-4 w-4 rotate-45 border-2 border-white bg-amber-500 sm:-left-[41px]" />
-                <article className="rounded-2xl border border-stone-200 bg-stone-50/60 p-5 sm:p-6">
+                <span className="absolute -left-[33px] top-6 h-4 w-4 rotate-45 border-2 border-surface bg-amber-500 sm:-left-[41px]" />
+                <article className="relative rounded-2xl border border-stone-200 bg-stone-50/60 p-5 sm:p-7">
+                  <Cantos className="text-amber-600/35" size="h-6 w-6" />
                   <header className="mb-3">
                     <time dateTime={post.created_at} className="text-xs font-medium uppercase tracking-wider text-stone-500">
                       {formatDate(post.created_at)}
