@@ -1,4 +1,5 @@
 import { isSafeImageUrl } from "@/lib/utils/sanitize";
+import { SectionHeading } from "@/components/public/SectionHeading";
 import type { PostWithAuthor } from "@/types/database";
 
 interface FeedSectionProps {
@@ -39,39 +40,38 @@ function PostGallery({ urls }: { urls: string[] }) {
 
 export function FeedSection({ posts }: FeedSectionProps) {
   return (
-    <section id="atualizacoes" className="scroll-mt-24 py-16">
+    <section id="atualizacoes" className="scroll-mt-20 border-t border-stone-200 bg-white py-16 sm:py-24">
       <div className="mx-auto max-w-3xl px-4">
-        <div className="mb-10 text-center">
-          <h2 className="text-3xl font-bold text-stone-900">Atualizações</h2>
-          <p className="mt-2 text-stone-600">
-            Pedidos de oração, resumos e novidades das tribos.
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow="Notícias do campo"
+          title="Atualizações"
+          description="Pedidos de oração, relatos e novidades das aldeias."
+        />
 
         {posts.length === 0 ? (
-          <p className="text-center text-stone-500">
+          <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-14 text-center text-stone-500">
             Nenhuma atualização publicada ainda.
-          </p>
+          </div>
         ) : (
-          <ol className="relative space-y-8 border-l-2 border-emerald-200 pl-8">
+          <ol className="relative space-y-8 border-l-2 border-emerald-100 pl-6 sm:pl-8">
             {posts.map((post) => (
               <li key={post.id} className="relative">
-                <span className="absolute -left-[41px] top-1 h-4 w-4 rounded-full border-2 border-white bg-emerald-600" />
-                <article className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+                <span className="absolute -left-[33px] top-6 h-4 w-4 rotate-45 border-2 border-white bg-amber-500 sm:-left-[41px]" />
+                <article className="rounded-2xl border border-stone-200 bg-stone-50/60 p-5 sm:p-6">
                   <header className="mb-3">
-                    <time className="text-xs uppercase tracking-wide text-stone-500">
+                    <time dateTime={post.created_at} className="text-xs font-medium uppercase tracking-wider text-stone-500">
                       {formatDate(post.created_at)}
                     </time>
-                    <h3 className="mt-1 text-xl font-semibold text-stone-900">
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-stone-900">
                       {post.title}
                     </h3>
                     {post.missionaries && (
-                      <p className="text-sm text-emerald-800">
+                      <p className="mt-1 text-sm font-medium text-emerald-800">
                         {post.missionaries.name} — {post.missionaries.location}
                       </p>
                     )}
                   </header>
-                  <p className="whitespace-pre-wrap text-stone-700">{post.content}</p>
+                  <p className="whitespace-pre-wrap leading-relaxed text-stone-700">{post.content}</p>
                   <PostGallery urls={(post.media_urls ?? []).filter(isSafeImageUrl)} />
                 </article>
               </li>

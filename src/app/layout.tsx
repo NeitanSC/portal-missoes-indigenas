@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -7,10 +7,34 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
 });
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  axes: ["SOFT", "opsz"],
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Portal de Missões Indígenas",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Portal de Missões Indígenas",
+    template: "%s · Missões Indígenas",
+  },
   description:
-    "Acompanhe missionários, pedidos de oração e atualizações das tribos indígenas.",
+    "Acompanhe missionários, pedidos de oração e atualizações do trabalho entre os povos indígenas.",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Portal de Missões Indígenas",
+    title: "Portal de Missões Indígenas",
+    description:
+      "Acompanhe missionários, pedidos de oração e atualizações do trabalho entre os povos indígenas.",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#064e3b",
 };
 
 export default function RootLayout({
@@ -19,8 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${dmSans.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-stone-50 font-sans text-stone-900 antialiased">
+    <html lang="pt-BR" className={`${dmSans.variable} ${fraunces.variable} h-full scroll-smooth`}>
+      <body className="flex min-h-full flex-col bg-stone-50 font-sans text-stone-900 antialiased">
         {children}
       </body>
     </html>

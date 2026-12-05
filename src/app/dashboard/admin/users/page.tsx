@@ -13,7 +13,7 @@ export default async function AdminUsersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-stone-900">Usuários e permissões</h1>
+      <h1 className="font-display text-3xl font-semibold text-stone-900">Usuários e permissões</h1>
       <p className="mt-1 text-stone-600">
         Autorize contas existentes como Missionário ou Admin.
       </p>

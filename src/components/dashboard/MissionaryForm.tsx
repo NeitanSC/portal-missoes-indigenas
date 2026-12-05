@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createMissionary, uploadImage } from "@/lib/actions";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import type { Profile } from "@/types/database";
@@ -68,19 +69,13 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
       <Input name="email" type="email" label="E-mail de contato (Opcional)" maxLength={150} />
       <Input name="phone" type="text" label="Telefone / WhatsApp (Opcional)" maxLength={20} />
       
-      <div className="space-y-1">
-        <label htmlFor="bio" className="block text-sm font-medium text-stone-700">
-          Breve Biografia (Opcional)
-        </label>
-        <textarea
-          id="bio"
-          name="bio"
-          maxLength={500}
-          rows={3}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-          placeholder="Conte um pouco sobre o trabalho do missionário..."
-        />
-      </div>
+      <Textarea
+        name="bio"
+        label="Breve biografia (opcional)"
+        maxLength={500}
+        rows={3}
+        placeholder="Conte um pouco sobre o trabalho do missionário…"
+      />
 
       {missionarioProfiles.length > 0 && (
         <div className="space-y-1">
@@ -118,7 +113,7 @@ export function MissionaryForm({ missionarioProfiles = [] }: MissionaryFormProps
         {isUploading && <p className="text-sm text-stone-500">Enviando imagem...</p>}
       </div>
 
-      <Button type="submit" isLoading={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white w-full">
+      <Button type="submit" isLoading={isPending} className="w-full">
         Cadastrar missionário
       </Button>
     </form>

@@ -12,7 +12,7 @@ export default async function NewPostPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-stone-900">Nova postagem</h1>
+      <h1 className="mb-6 font-display text-3xl font-semibold text-stone-900">Nova postagem</h1>
       <Card className="max-w-2xl">
         <PostForm missionaries={(missionaries ?? []) as Missionary[]} />
       </Card>

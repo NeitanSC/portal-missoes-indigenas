@@ -21,7 +21,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-stone-900">Editar postagem</h1>
+      <h1 className="mb-6 font-display text-3xl font-semibold text-stone-900">Editar postagem</h1>
       <Card className="max-w-2xl">
         <PostEditForm
           post={post as Post}
