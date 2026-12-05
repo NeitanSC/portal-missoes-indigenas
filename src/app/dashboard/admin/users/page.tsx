@@ -15,7 +15,7 @@ export default async function AdminUsersPage() {
     <div>
       <h1 className="font-display text-3xl font-semibold text-stone-900">Usuários e permissões</h1>
       <p className="mt-1 text-stone-600">
-        Autorize contas existentes como Missionário ou Admin.
+        Libere o acesso dos missionários pelo e-mail. Eles entram sem senha.
       </p>
 
       <Card className="mt-8 max-w-xl">
