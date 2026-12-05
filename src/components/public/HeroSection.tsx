@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/Button";
+import { Cantos } from "@/components/ui/Ornamentos";
 
 interface HeroSectionProps {
   missionaryCount?: number;
@@ -13,12 +14,15 @@ export function HeroSection({ missionaryCount = 0, postCount = 0 }: HeroSectionP
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.25),transparent_60%)]"
         aria-hidden
       />
+      <div className="pointer-events-none absolute inset-3 rounded-2xl border border-amber-300/15 sm:inset-5" aria-hidden />
+      <Cantos className="text-amber-300/60" size="h-12 w-12 sm:h-16 sm:w-16" inset="5" />
+      <div className="faixa-grafismo absolute inset-x-0 bottom-0 h-2 opacity-70" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:py-28">
         <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-amber-200">
           Portal de Missões Indígenas
         </p>
         <h1 className="max-w-3xl font-display text-4xl font-semibold leading-[1.1] text-balance sm:text-6xl">
-          Acompanhando o trabalho entre os povos originários
+          Acompanhe o trabalho missionário entre os povos indígenas
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-emerald-100/90">
           Conheça os missionários, ore pelas aldeias e receba notícias direto do

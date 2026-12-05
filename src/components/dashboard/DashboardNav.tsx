@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/auth/rbac";
 import type { UserRole } from "@/types/database";
 import { signOut } from "@/lib/actions";
 import { Logo } from "@/components/layout/Header";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 interface DashboardNavProps {
   role: UserRole;
@@ -35,7 +36,7 @@ export function DashboardNav({ role, email }: DashboardNavProps) {
   const items = [...links, ...(isAdmin(role) ? adminLinks : [])];
 
   return (
-    <aside className="sticky top-0 z-40 w-full shrink-0 border-b border-stone-200 bg-white lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">
+    <aside className="sticky top-0 z-40 w-full shrink-0 border-b border-stone-200 bg-surface lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:p-6">
           <Logo />
@@ -75,6 +76,7 @@ export function DashboardNav({ role, email }: DashboardNavProps) {
               Sair
             </button>
           </form>
+          <ThemeToggle className="shrink-0 lg:mt-2" />
         </nav>
       </div>
     </aside>

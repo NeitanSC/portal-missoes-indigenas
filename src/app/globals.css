@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
+/* Modo escuro controlado pela classe .dark no <html> (botão no topo). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #fafaf9;
   --foreground: #1c1917;
+  --surface: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
@@ -27,3 +32,58 @@ body {
   background-repeat: repeat-x;
   background-size: 24px 8px;
 }
+
+/* Grafismo em tom de pedra, para fundos claros (e escuros) */
+@utility bg-grafismo-suave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cpath d='M0 12 L12 0 L24 12 L12 24 Z M24 12 L36 0 L48 12 L36 24 Z' fill='none' stroke='%2378716c' stroke-opacity='.10' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- Modo escuro ----------
+   A escala "stone" é invertida e as superfícies brancas viram tons de
+   carvão. Os blocos que já são escuros (topo, rodapé) usam emerald-950 e
+   continuam iguais. */
+.dark {
+  color-scheme: dark;
+  --background: #12100e;
+  --foreground: #f5f5f4;
+  --surface: #1c1917;
+
+  --color-stone-50: #171412;
+  --color-stone-100: #242019;
+  --color-stone-200: #332d28;
+  --color-stone-300: #47403a;
+  --color-stone-400: #7a726b;
+  --color-stone-500: #a39b94;
+  --color-stone-600: #c2bbb5;
+  --color-stone-700: #d9d4cf;
+  --color-stone-800: #e9e6e3;
+  --color-stone-900: #f6f5f4;
+}
+
+/* Tons de destaque pensados para fundo claro ganham versão clara no escuro. */
+.dark :is(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) {
+  color: var(--color-emerald-300);
+}
+.dark :is(.hover\:text-emerald-800, .hover\:text-emerald-900):hover {
+  color: var(--color-emerald-200);
+}
+.dark :is(.text-amber-700, .text-amber-800) {
+  color: var(--color-amber-300);
+}
+.dark :is(.bg-emerald-50) {
+  background-color: rgb(16 185 129 / 0.12);
+}
+.dark .hover\:bg-emerald-50\/50:hover {
+  background-color: rgb(16 185 129 / 0.18);
+}
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .border-emerald-100 { border-color: rgb(16 185 129 / 0.25); }
+.dark .border-emerald-200 { border-color: rgb(16 185 129 / 0.35); }
+.dark .bg-red-50, .dark .hover\:bg-red-50:hover { background-color: rgb(239 68 68 / 0.12); }
+.dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
+.dark .text-red-900, .dark .hover\:text-red-700:hover, .dark .text-red-600 { color: var(--color-red-300); }
+.dark .bg-blue-50 { background-color: rgb(59 130 246 / 0.12); }
+.dark .border-blue-200 { border-color: rgb(59 130 246 / 0.35); }
+.dark .text-blue-900 { color: var(--color-blue-200); }
+.dark .file\:bg-emerald-50::file-selector-button { background-color: rgb(16 185 129 / 0.12); }
+.dark .file\:text-emerald-700::file-selector-button { color: var(--color-emerald-300); }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
+import { themeScript } from "@/components/layout/ThemeToggle";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -43,8 +44,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${dmSans.variable} ${fraunces.variable} h-full scroll-smooth`}>
-      <body className="flex min-h-full flex-col bg-stone-50 font-sans text-stone-900 antialiased">
+    <html lang="pt-BR" className={`${dmSans.variable} ${fraunces.variable} h-full scroll-smooth`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-background font-sans text-foreground antialiased">
         {children}
       </body>
     </html>
