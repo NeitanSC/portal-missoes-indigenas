@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createMissionary, updateMissionary, uploadImage } from "@/lib/actions";
+import { createMissionary, updateMissionary, updateOwnMissionary, uploadImage } from "@/lib/actions";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
@@ -14,15 +14,18 @@ interface MissionaryFormProps {
   /** Quando informado, o formulário edita este missionário. */
   missionary?: Missionary;
   onDone?: () => void;
+  /** "self": o próprio missionário editando o seu perfil. */
+  mode?: "admin" | "self";
 }
 
-export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }: MissionaryFormProps) {
+export function MissionaryForm({ missionarioProfiles = [], missionary, onDone, mode = "admin" }: MissionaryFormProps) {
   const router = useRouter();
   const uid = useId();
   const [error, setError] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState(missionary?.photo_url ?? "");
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -45,21 +48,29 @@ export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }:
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    
+    setSaved(false);
+
     const form = e.currentTarget; 
     const formData = new FormData(form);
     if (photoUrl) formData.set("photo_url", photoUrl);
     if (missionary) formData.set("id", missionary.id);
 
     startTransition(async () => {
-      const result = missionary
-        ? await updateMissionary(formData)
-        : await createMissionary(formData);
+      const result =
+        mode === "self"
+          ? await updateOwnMissionary(formData)
+          : missionary
+            ? await updateMissionary(formData)
+            : await createMissionary(formData);
       if (result.error) {
         setError(result.error);
         return;
       }
       router.refresh();
+      if (mode === "self") {
+        setSaved(true);
+        return;
+      }
       if (missionary) {
         onDone?.();
         return;
@@ -72,13 +83,17 @@ export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }:
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && <Alert variant="error">{error}</Alert>}
+      {saved && <Alert variant="success">Perfil atualizado. Já aparece no site.</Alert>}
 
       <Input id={`${uid}-name`} name="name" label="Nome" required maxLength={120} defaultValue={missionary?.name} />
       <Input id={`${uid}-location`} name="location" label="Local de atuação" required maxLength={200} defaultValue={missionary?.location} />
 
-      <Input id={`${uid}-email`} name="email" type="email" label="E-mail de contato (Opcional)" maxLength={150} defaultValue={missionary?.email ?? ""} />
-      <Input id={`${uid}-phone`} name="phone" type="text" label="Telefone / WhatsApp (Opcional)" maxLength={20} defaultValue={missionary?.phone ?? ""} />
-      
+      <Input id={`${uid}-people`} name="people_group" label="Povo atendido (opcional)" maxLength={120} placeholder="Ex.: Guarani Kaiowá" defaultValue={missionary?.people_group ?? ""} />
+      <Input id={`${uid}-org`} name="organization" label="Organização / missão (opcional)" maxLength={120} defaultValue={missionary?.organization ?? ""} />
+
+      <Input id={`${uid}-email`} name="email" type="email" label="E-mail de contato (opcional, só a administração vê)" maxLength={150} defaultValue={missionary?.email ?? ""} />
+      <Input id={`${uid}-phone`} name="phone" type="text" label="Telefone / WhatsApp (opcional, só a administração vê)" maxLength={20} defaultValue={missionary?.phone ?? ""} />
+
       <Textarea
         id={`${uid}-bio`}
         name="bio"
@@ -89,7 +104,13 @@ export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }:
         defaultValue={missionary?.bio ?? ""}
       />
 
-      {missionarioProfiles.length > 0 && (
+      <fieldset className="space-y-4 rounded-lg border border-stone-200 p-4">
+        <legend className="px-1 text-sm font-medium text-stone-700">Apoio (aparece no site)</legend>
+        <Input id={`${uid}-pix`} name="pix_key" label="Chave PIX (opcional)" maxLength={140} defaultValue={missionary?.pix_key ?? ""} />
+        <Input id={`${uid}-support`} name="support_url" type="url" label="Link para apoiar pela organização (opcional)" placeholder="https://" maxLength={300} defaultValue={missionary?.support_url ?? ""} />
+      </fieldset>
+
+      {mode === "admin" && missionarioProfiles.length > 0 && (
         <div className="space-y-1">
           <label htmlFor={`${uid}-profile`} className="block text-sm font-medium text-stone-700">
             Vincular conta (opcional)
@@ -130,7 +151,7 @@ export function MissionaryForm({ missionarioProfiles = [], missionary, onDone }:
       </div>
 
       <Button type="submit" isLoading={isPending} disabled={isUploading} className="w-full">
-        {missionary ? "Salvar alterações" : "Cadastrar missionário"}
+        {mode === "self" || missionary ? "Salvar alterações" : "Cadastrar missionário"}
       </Button>
     </form>
   );

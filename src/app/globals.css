@@ -87,3 +87,12 @@ body {
 .dark .text-blue-900 { color: var(--color-blue-200); }
 .dark .file\:bg-emerald-50::file-selector-button { background-color: rgb(16 185 129 / 0.12); }
 .dark .file\:text-emerald-700::file-selector-button { color: var(--color-emerald-300); }
+
+@keyframes verso {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

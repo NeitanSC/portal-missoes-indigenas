@@ -1,11 +1,15 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/data";
 import { Card } from "@/components/ui/Card";
 import { MissionaryForm } from "@/components/dashboard/MissionaryForm";
 import { MissionaryList } from "@/components/dashboard/MissionaryList";
 import type { MissionaryWithProfile, Profile } from "@/types/database";
 
 export default async function AdminMissionariesPage() {
-  const supabase = await createClient();
+  // E-mail e telefone de contato só são lidos com a chave de serviço
+  // (a página é protegida para administradores pelo proxy).
+  await requireAdmin();
+  const supabase = createAdminClient();
 
   const [{ data: missionaries }, { data: profiles }] = await Promise.all([
     supabase

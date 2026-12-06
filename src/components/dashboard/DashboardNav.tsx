@@ -20,6 +20,8 @@ const links = [
   { href: "/dashboard/posts/new", label: "Nova postagem" },
 ];
 
+const missionarioLinks = [{ href: "/dashboard/perfil", label: "Meu perfil" }];
+
 const adminLinks = [
   { href: "/dashboard/admin/missionaries", label: "Missionários" },
   { href: "/dashboard/admin/users", label: "Usuários" },
@@ -33,7 +35,7 @@ const roleLabel: Record<UserRole, string> = {
 
 export function DashboardNav({ role, email }: DashboardNavProps) {
   const pathname = usePathname();
-  const items = [...links, ...(isAdmin(role) ? adminLinks : [])];
+  const items = [...links, ...(isAdmin(role) ? adminLinks : missionarioLinks)];
 
   return (
     <aside className="sticky top-0 z-40 w-full shrink-0 border-b border-stone-200 bg-surface lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">

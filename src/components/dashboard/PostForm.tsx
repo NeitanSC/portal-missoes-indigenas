@@ -9,10 +9,10 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { ImageUploader } from "@/components/dashboard/ImageUploader";
-import type { Missionary, Post } from "@/types/database";
+import type { Post, PublicMissionary } from "@/types/database";
 
 interface PostFormProps {
-  missionaries: Missionary[];
+  missionaries: PublicMissionary[];
   defaultMissionaryId?: string | null;
   /** Quando informado, o formulário edita esta postagem. */
   post?: Post;
@@ -46,6 +46,11 @@ export function PostForm({ missionaries, defaultMissionaryId, post }: PostFormPr
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && <Alert variant="error">{error}</Alert>}
 
+      <Select name="kind" label="Tipo" defaultValue={post?.kind ?? "atualizacao"}>
+        <option value="atualizacao">Atualização do campo</option>
+        <option value="oracao">Pedido de oração</option>
+      </Select>
+
       <Input
         name="title"
         label="Título"
@@ -66,10 +71,10 @@ export function PostForm({ missionaries, defaultMissionaryId, post }: PostFormPr
       {missionaries.length > 0 && (
         <Select
           name="missionary_id"
-          label="Missionário (opcional)"
-          defaultValue={post?.missionary_id ?? defaultMissionaryId ?? ""}
+          label={missionaries.length === 1 ? "Publicar como" : "Missionário (opcional)"}
+          defaultValue={post?.missionary_id ?? defaultMissionaryId ?? (missionaries.length === 1 ? missionaries[0].id : "")}
         >
-          <option value="">Nenhum</option>
+          {missionaries.length > 1 && <option value="">Nenhum</option>}
           {missionaries.map((m) => (
             <option key={m.id} value={m.id}>
               {m.name} — {m.location}

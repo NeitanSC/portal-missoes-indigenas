@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import { themeScript } from "@/components/layout/ThemeToggle";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -24,6 +25,12 @@ export const metadata: Metadata = {
   },
   description:
     "Acompanhe missionários, pedidos de oração e atualizações do trabalho entre os povos indígenas.",
+  applicationName: "Missões Indígenas",
+  keywords: ["missões indígenas", "missionários", "povos indígenas", "pedidos de oração", "evangelho", "missões"],
+  icons: { apple: "/icons/180" },
+  appleWebApp: { capable: true, title: "Missões Indígenas", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+  twitter: { card: "summary_large_image" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -50,6 +57,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground antialiased">
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

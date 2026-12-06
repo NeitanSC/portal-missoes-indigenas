@@ -20,6 +20,7 @@ Portal web para divulgação de missões indígenas com área restrita para post
 2. No **SQL Editor**, rode em ordem:
    - `supabase/migrations/001_schema_and_rls.sql`
    - `supabase/migrations/002_missionary_contact_and_post_media.sql`
+   - `supabase/migrations/003_security_support_requests.sql`
 3. Copie `.env.example` para `.env.local` e preencha URL, anon key e service role key
    (**Project Settings → API**).
 

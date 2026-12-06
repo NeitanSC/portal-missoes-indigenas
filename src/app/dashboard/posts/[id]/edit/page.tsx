@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
 import { PostEditForm } from "@/components/dashboard/PostEditForm";
-import type { Missionary, Post } from "@/types/database";
+import { getPostableMissionaries } from "@/lib/data";
+import type { Post } from "@/types/database";
 
 interface EditPostPageProps {
   params: Promise<{ id: string }>;
@@ -12,9 +13,9 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const [{ data: post }, { data: missionaries }] = await Promise.all([
+  const [{ data: post }, missionaries] = await Promise.all([
     supabase.from("posts").select("*").eq("id", id).single(),
-    supabase.from("missionaries").select("*").order("name"),
+    getPostableMissionaries(),
   ]);
 
   if (!post) notFound();
@@ -25,7 +26,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
       <Card className="max-w-2xl">
         <PostEditForm
           post={post as Post}
-          missionaries={(missionaries ?? []) as Missionary[]}
+          missionaries={missionaries}
         />
       </Card>
     </div>

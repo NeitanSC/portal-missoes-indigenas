@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { emailSchema, otpSchema } from "@/lib/validations/users";
@@ -13,6 +14,7 @@ const URL_ERRORS: Record<string, string> = {
   forbidden:
     "Sua conta ainda não tem acesso ao painel. Peça ao administrador para liberar o seu e-mail.",
   auth: "Não foi possível concluir o login. Tente novamente.",
+  sem_acesso: "Este e-mail ainda não tem acesso ao portal. Se você é missionário, peça acesso abaixo.",
 };
 
 function GoogleIcon() {
@@ -63,7 +65,7 @@ export function LoginForm() {
       if (otpError) {
         const msg = otpError.message.toLowerCase();
         if (msg.includes("signups not allowed") || msg.includes("not found")) {
-          setError("Este e-mail ainda não foi liberado. Fale com o administrador do portal.");
+          setError("Este e-mail ainda não tem acesso ao portal. Se você é missionário, peça acesso abaixo.");
         } else if (otpError.status === 429 || msg.includes("rate")) {
           setError("Muitas tentativas. Aguarde um minuto e tente de novo.");
         } else {
@@ -217,6 +219,13 @@ export function LoginForm() {
             </Button>
           </>
         )}
+
+        <p className="pt-2 text-center text-sm text-stone-500">
+          Ainda não tem acesso?{" "}
+          <Link href="/solicitar-acesso" className="font-medium text-emerald-700 hover:text-emerald-900">
+            Pedir acesso
+          </Link>
+        </p>
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 "use client";
 
 import { PostForm } from "@/components/dashboard/PostForm";
-import type { Missionary, Post } from "@/types/database";
+import type { Post, PublicMissionary } from "@/types/database";
 
 interface PostEditFormProps {
   post: Post;
-  missionaries: Missionary[];
+  missionaries: PublicMissionary[];
 }
 
 export function PostEditForm({ post, missionaries }: PostEditFormProps) {

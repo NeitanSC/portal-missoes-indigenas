@@ -1,5 +1,31 @@
 import { z } from "zod";
 
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} deve ter no máximo ${max} caracteres`)
+    .optional()
+    .nullable()
+    .or(z.literal(""));
+
+/** Campos de apoio e contexto, editáveis pelo admin e pelo próprio missionário. */
+function supportFields() {
+  return {
+    organization: optionalText(120, "Organização"),
+    people_group: optionalText(120, "Povo"),
+    pix_key: optionalText(140, "Chave PIX"),
+    support_url: z
+      .string()
+      .trim()
+      .url("Link de apoio inválido")
+      .refine((v) => v.startsWith("https://"), "O link de apoio precisa começar com https://")
+      .optional()
+      .nullable()
+      .or(z.literal("")),
+  };
+}
+
 export const missionarySchema = z.object({
   name: z
     .string()
@@ -40,6 +66,7 @@ export const missionarySchema = z.object({
     .optional()
     .nullable()
     .or(z.literal("")),
+  ...supportFields(),
 });
 
 export type MissionaryInput = z.infer<typeof missionarySchema>;
@@ -49,3 +76,8 @@ export const missionaryUpdateSchema = missionarySchema.extend({
 });
 
 export type MissionaryUpdateInput = z.infer<typeof missionaryUpdateSchema>;
+
+/** O que o próprio missionário pode editar no seu perfil. */
+export const missionarySelfSchema = missionarySchema.omit({ profile_id: true });
+
+export type MissionarySelfInput = z.infer<typeof missionarySelfSchema>;
