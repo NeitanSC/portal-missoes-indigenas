@@ -14,7 +14,10 @@ export async function sendEmail({
 }): Promise<boolean> {
   const apiKey = process.env.BREVO_API_KEY;
   const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from || to.length === 0) return false;
+  if (!apiKey || !from || to.length === 0) {
+    console.warn("[email] envio ignorado:", { temChave: Boolean(apiKey), temRemetente: Boolean(from), destinatarios: to.length });
+    return false;
+  }
 
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -32,8 +35,10 @@ export async function sendEmail({
       }),
       signal: AbortSignal.timeout(8000),
     });
+    if (!res.ok) console.error("[email] Brevo recusou:", res.status, await res.text().catch(() => ""));
     return res.ok;
-  } catch {
+  } catch (err) {
+    console.error("[email] falha ao enviar:", err);
     return false;
   }
 }
