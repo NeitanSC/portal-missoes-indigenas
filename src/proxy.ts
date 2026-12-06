@@ -32,7 +32,9 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname === "/login" && user) {
+  // Com ?error=... (ex.: conta sem acesso ao painel) a página de login
+  // precisa abrir, senão login e painel ficam se redirecionando.
+  if (pathname === "/login" && user && !request.nextUrl.searchParams.has("error")) {
     const dashboardUrl = request.nextUrl.clone();
     dashboardUrl.pathname = "/dashboard";
     return NextResponse.redirect(dashboardUrl);

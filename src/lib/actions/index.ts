@@ -1,6 +1,9 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canManageMissionaries, canManagePosts, canManageUsers } from "@/lib/auth/rbac";
@@ -12,7 +15,7 @@ import {
 } from "@/lib/validations/missionaries";
 import { accessRequestSchema, inviteUserSchema } from "@/lib/validations/users";
 import { escapeHtml, sendEmail } from "@/lib/email";
-import { isSafeImageUrl } from "@/lib/utils/sanitize";
+import { escapeLike, isSafeImageUrl } from "@/lib/utils/sanitize";
 import type { Profile } from "@/types/database";
 
 async function getAuthenticatedProfile(): Promise<
@@ -38,6 +41,90 @@ async function getAuthenticatedProfile(): Promise<
   }
 
   return { profile: profile as Profile };
+}
+
+const idSchema = z.string().uuid();
+
+/**
+ * Missionário (não admin) só publica em nome do perfil de missionário ligado
+ * à própria conta. O banco confere de novo pelas regras de acesso.
+ */
+async function checkPostAs(profile: Profile, missionaryId: string | null | undefined) {
+  if (profile.role === "admin") return null;
+  if (!missionaryId) {
+    return "Sua conta ainda não está ligada a um perfil de missionário. Peça à administração para fazer o vínculo.";
+  }
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("missionaries")
+    .select("id")
+    .eq("id", missionaryId)
+    .eq("profile_id", profile.id)
+    .maybeSingle();
+  return data ? null : "Você só pode publicar em nome do seu próprio perfil de missionário.";
+}
+
+/** Confere o tipo real do arquivo pelos primeiros bytes (não confia no nome). */
+function detectImageType(bytes: Uint8Array): string | null {
+  const b = (i: number) => bytes[i];
+  if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return "image/jpeg";
+  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47) return "image/png";
+  if (b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38) return "image/gif";
+  if (
+    b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 &&
+    b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
+const IMAGE_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/gif": "gif",
+  "image/webp": "webp",
+};
+
+const BUCKET_TYPES: Record<string, string[]> = {
+  "post-images": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+  "missionary-photos": ["image/jpeg", "image/png", "image/webp"],
+};
+
+function hashKey(value: string) {
+  return createHash("sha256").update(value).digest("hex").slice(0, 32);
+}
+
+async function clientIp() {
+  const h = await headers();
+  return (
+    h.get("x-real-ip") ??
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "desconhecido"
+  );
+}
+
+/**
+ * Registra uma tentativa e diz se ainda está dentro do limite. Usa a função
+ * rate_limit_hit do banco (só a chave de serviço pode chamar). Se a função
+ * não existir, devolve null para quem chamou decidir.
+ */
+async function rateLimitHit(
+  admin: ReturnType<typeof createAdminClient>,
+  key: string,
+  limit: number,
+  windowSeconds: number
+): Promise<boolean | null> {
+  const { data, error } = await admin.rpc("rate_limit_hit", {
+    p_key: key,
+    p_limit: limit,
+    p_window_seconds: windowSeconds,
+  });
+  if (error) {
+    console.error("[rate-limit] falha:", error.message);
+    return null;
+  }
+  return data === true;
 }
 
 function postError(message: string) {
@@ -84,6 +171,9 @@ export async function createPost(formData: FormData) {
     return { error: "URL de imagem não permitida" };
   }
 
+  const postAsError = await checkPostAs(auth.profile, parsed.data.missionary_id);
+  if (postAsError) return { error: postAsError };
+
   const supabase = await createClient();
   const { error } = await supabase.from("posts").insert({
     title: parsed.data.title,
@@ -127,8 +217,11 @@ export async function updatePost(formData: FormData) {
     return { error: "URL de imagem não permitida" };
   }
 
+  const postAsError = await checkPostAs(auth.profile, parsed.data.missionary_id);
+  if (postAsError) return { error: postAsError };
+
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("posts")
     .update({
       title: parsed.data.title,
@@ -137,9 +230,11 @@ export async function updatePost(formData: FormData) {
       missionary_id: parsed.data.missionary_id || null,
       kind: parsed.data.kind,
     })
-    .eq("id", parsed.data.id);
+    .eq("id", parsed.data.id)
+    .select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: postError(error.message) };
+  if (!updated?.length) return { error: "Postagem não encontrada ou sem permissão para editar." };
 
   revalidatePath("/");
   revalidatePath("/missionarios/[id]", "page");
@@ -153,6 +248,7 @@ export async function deletePost(postId: string) {
   if (!canManagePosts(auth.profile.role)) {
     return { error: "Sem permissão" };
   }
+  if (!idSchema.safeParse(postId).success) return { error: "Postagem inválida" };
 
   const supabase = await createClient();
   const { error } = await supabase.from("posts").delete().eq("id", postId);
@@ -274,6 +370,7 @@ export async function deleteMissionary(id: string) {
   if (!canManageMissionaries(auth.profile.role)) {
     return { error: "Sem permissão" };
   }
+  if (!idSchema.safeParse(id).success) return { error: "Missionário inválido" };
 
   const supabase = await createClient();
   const { error } = await supabase.from("missionaries").delete().eq("id", id);
@@ -319,7 +416,7 @@ export async function updateUserRole(formData: FormData) {
     await createAdminClient()
       .from("access_requests")
       .update({ status: "aprovado", reviewed_at: new Date().toISOString(), reviewed_by: auth.profile.id })
-      .ilike("email", email)
+      .ilike("email", escapeLike(email))
       .eq("status", "pendente");
   }
 
@@ -343,7 +440,7 @@ async function grantAccess(
   const { data: existing } = await admin
     .from("profiles")
     .select("id")
-    .ilike("email", email)
+    .ilike("email", escapeLike(email))
     .maybeSingle();
 
   let userId = existing?.id as string | undefined;
@@ -387,10 +484,10 @@ export async function uploadImage(
   const auth = await getAuthenticatedProfile();
   if ("error" in auth) return { error: auth.error };
 
-  if (bucket === "post-images" && !canManagePosts(auth.profile.role)) {
-    return { error: "Sem permissão para upload" };
-  }
-  if (bucket === "missionary-photos" && !canManagePosts(auth.profile.role)) {
+  // O nome do bucket vem do navegador: confere aqui no servidor.
+  const allowedTypes = BUCKET_TYPES[bucket as string];
+  if (!allowedTypes) return { error: "Destino inválido" };
+  if (!canManagePosts(auth.profile.role)) {
     return { error: "Sem permissão para upload" };
   }
 
@@ -399,17 +496,17 @@ export async function uploadImage(
     return { error: "Arquivo inválido" };
   }
 
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  if (!allowedTypes.includes(file.type)) {
-    return { error: "Tipo de arquivo não permitido" };
-  }
-
   if (file.size > 5 * 1024 * 1024) {
     return { error: "Arquivo deve ter no máximo 5MB" };
   }
 
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-  const safeExt = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext) ? ext : "jpg";
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const realType = detectImageType(bytes);
+  if (!realType || !allowedTypes.includes(realType)) {
+    return { error: "Tipo de arquivo não permitido (use JPG, PNG ou WebP)" };
+  }
+
+  const safeExt = IMAGE_EXT[realType];
   const path =
     bucket === "post-images"
       ? `${auth.profile.id}/${crypto.randomUUID()}.${safeExt}`
@@ -420,7 +517,7 @@ export async function uploadImage(
   const supabase = await createClient();
   const { error: uploadError } = await supabase.storage
     .from(bucket)
-    .upload(path, file, { upsert: false, contentType: file.type });
+    .upload(path, bytes, { upsert: false, contentType: realType });
 
   if (uploadError) return { error: uploadError.message };
 
@@ -500,21 +597,30 @@ export async function requestAccess(formData: FormData) {
     return { error: "Não foi possível enviar agora. Tente mais tarde." };
   }
 
-  // Freio contra abuso: no máximo 20 pedidos por hora no site todo.
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count } = await admin
-    .from("access_requests")
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", since);
-  if ((count ?? 0) >= 20) {
-    return { error: "Muitos pedidos agora. Tente de novo daqui a pouco." };
+  // Freio contra abuso: por aparelho/rede, por e-mail e no site todo.
+  const tooMany = { error: "Muitos pedidos agora. Tente de novo daqui a pouco." };
+  const ip = await clientIp();
+  const checks = await Promise.all([
+    rateLimitHit(admin, `acesso:ip:${hashKey(ip)}`, 5, 60 * 60),
+    rateLimitHit(admin, `acesso:email:${hashKey(parsed.data.email)}`, 3, 24 * 60 * 60),
+    rateLimitHit(admin, "acesso:global", 40, 60 * 60),
+  ]);
+  if (checks.includes(false)) return tooMany;
+  if (checks.includes(null)) {
+    // Sem a função do banco: mantém o limite antigo do site todo.
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count } = await admin
+      .from("access_requests")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", since);
+    if ((count ?? 0) >= 20) return tooMany;
   }
 
   // Quem já tem acesso não precisa pedir.
   const { data: existing } = await admin
     .from("profiles")
     .select("role")
-    .ilike("email", parsed.data.email)
+    .ilike("email", escapeLike(parsed.data.email))
     .maybeSingle();
   if (existing && existing.role !== "visitante") {
     return { error: "Este e-mail já tem acesso. É só entrar pela página de login." };
@@ -558,6 +664,8 @@ export async function reviewAccessRequest(id: string, decision: "aprovar" | "rec
   const auth = await getAuthenticatedProfile();
   if ("error" in auth) return { error: auth.error };
   if (!canManageUsers(auth.profile.role)) return { error: "Sem permissão" };
+  if (!idSchema.safeParse(id).success) return { error: "Pedido inválido" };
+  if (decision !== "aprovar" && decision !== "recusar") return { error: "Decisão inválida" };
 
   const admin = createAdminClient();
   const { data: req } = await admin

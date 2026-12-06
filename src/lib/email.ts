@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Envio de e-mails transacionais pela API da Brevo.
  * Precisa de BREVO_API_KEY e EMAIL_FROM (remetente verificado na Brevo).
