@@ -12,6 +12,13 @@ export async function GET(request: Request) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = safeRedirectPath(searchParams.get("next"));
 
+  // Erro devolvido pelo Supabase (ex.: conta Google de quem não foi liberado).
+  const providerError = `${searchParams.get("error") ?? ""} ${searchParams.get("error_description") ?? ""}`.toLowerCase();
+  if (providerError.trim()) {
+    const reason = providerError.includes("signup") || providerError.includes("not allowed") ? "sem_acesso" : "auth";
+    return NextResponse.redirect(`${origin}/login?error=${reason}`);
+  }
+
   const supabase = await createClient();
 
   // Link do e-mail (modelo do README): funciona mesmo se aberto em outro

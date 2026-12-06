@@ -16,6 +16,7 @@ export const postSchema = z.object({
     .max(10, "Máximo de 10 imagens por postagem")
     .default([]),
   missionary_id: z.string().uuid("ID de missionário inválido").optional().nullable(),
+  kind: z.enum(["atualizacao", "oracao"], { message: "Tipo de postagem inválido" }).default("atualizacao"),
 });
 
 export type PostInput = z.infer<typeof postSchema>;

@@ -17,8 +17,16 @@ export default async function DashboardPage() {
 
   const { count: postCount } = await supabase
     .from("posts")
-    .select("*", { count: "exact", head: true })
+    .select("id", { count: "exact", head: true })
     .eq("author_id", user!.id);
+
+  const admin = isAdmin(profile?.role ?? "visitante");
+  const { count: pendingCount } = admin
+    ? await supabase
+        .from("access_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pendente")
+    : { count: 0 };
 
   return (
     <div>
@@ -34,15 +42,32 @@ export default async function DashboardPage() {
           </ButtonLink>
         </Card>
 
-        {isAdmin(profile?.role ?? "visitante") && (
+        {!admin && (
+          <Card>
+            <p className="text-sm text-stone-500">Sua página no portal</p>
+            <p className="mt-2 text-sm text-stone-600">
+              Mantenha foto, biografia e formas de apoio sempre em dia.
+            </p>
+            <ButtonLink href="/dashboard/perfil" size="sm" variant="secondary" className="mt-4">
+              Editar meu perfil
+            </ButtonLink>
+          </Card>
+        )}
+
+        {admin && (
           <Card>
             <p className="text-sm text-stone-500">Administração</p>
+            {(pendingCount ?? 0) > 0 && (
+              <p className="mt-2 text-sm font-medium text-amber-800">
+                {pendingCount} pedido(s) de acesso aguardando aprovação
+              </p>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               <ButtonLink href="/dashboard/admin/missionaries" size="sm" variant="secondary">
                 Missionários
               </ButtonLink>
               <ButtonLink href="/dashboard/admin/users" size="sm" variant="secondary">
-                Usuários
+                Usuários e pedidos
               </ButtonLink>
             </div>
           </Card>

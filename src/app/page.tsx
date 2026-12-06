@@ -4,7 +4,8 @@ import { HeroSection } from "@/components/public/HeroSection";
 import { MissionariesSection } from "@/components/public/MissionariesSection";
 import { FeedSection } from "@/components/public/FeedSection";
 import { createClient } from "@/lib/supabase/server";
-import type { Missionary, PostWithAuthor } from "@/types/database";
+import { VersesCarousel } from "@/components/public/VersesCarousel";
+import { PUBLIC_MISSIONARY_COLUMNS, type PostWithAuthor, type PublicMissionary } from "@/types/database";
 
 export const revalidate = 60;
 
@@ -14,23 +15,23 @@ async function getPublicData() {
   const [missionariesResult, postsResult] = await Promise.all([
     supabase
       .from("missionaries")
-      .select("*")
+      .select(PUBLIC_MISSIONARY_COLUMNS)
       .order("name", { ascending: true }),
     supabase
       .from("posts")
       .select(
         `
-        *,
-        missionaries ( name, location )
+        id, author_id, missionary_id, title, content, media_urls, kind, created_at, updated_at,
+        missionaries ( id, name, location )
       `
       )
       .order("created_at", { ascending: false })
-      .limit(50),
+      .limit(20),
   ]);
 
   return {
-    missionaries: (missionariesResult.data ?? []) as Missionary[],
-    posts: (postsResult.data ?? []) as PostWithAuthor[],
+    missionaries: (missionariesResult.data ?? []) as unknown as PublicMissionary[],
+    posts: (postsResult.data ?? []) as unknown as PostWithAuthor[],
   };
 }
 
@@ -42,6 +43,7 @@ export default async function HomePage() {
       <Header />
       <main>
         <HeroSection missionaryCount={missionaries.length} postCount={posts.length} />
+        <VersesCarousel />
         <MissionariesSection missionaries={missionaries} />
         <FeedSection posts={posts} />
       </main>
