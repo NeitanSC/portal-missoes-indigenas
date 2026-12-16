@@ -37,8 +37,8 @@ export function MissionaryPhoto({
     );
   }
   return (
-    <div className="bg-grafismo flex h-full items-center justify-center">
-      <span className="font-display text-5xl font-semibold text-amber-200/90">{initials(name)}</span>
+    <div className="bg-grafismo flex h-full items-center justify-center bg-jenipapo">
+      <span className="font-display text-5xl font-bold text-palha">{initials(name)}</span>
     </div>
   );
 }

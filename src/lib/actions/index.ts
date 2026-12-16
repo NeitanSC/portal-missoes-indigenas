@@ -127,10 +127,40 @@ async function rateLimitHit(
   return data === true;
 }
 
+/**
+ * Limite por conta para ações do painel (envio de fotos, postagens). Protege o
+ * espaço do Storage se uma conta for usada de forma indevida. Se o servidor
+ * estiver sem a chave de serviço ou sem a função do banco, não bloqueia.
+ */
+async function withinUserLimit(action: string, userId: string, limit: number, windowSeconds: number) {
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return true;
+  }
+  const allowed = await rateLimitHit(admin, `${action}:user:${hashKey(userId)}`, limit, windowSeconds);
+  return allowed !== false;
+}
+
+/**
+ * Detalhes técnicos do banco ficam só no log do servidor; quem usa o painel
+ * recebe uma mensagem simples, sem nomes de tabelas ou regras internas.
+ */
+function friendlyError(context: string, message: string, fallback = "Não foi possível salvar. Tente de novo em instantes.") {
+  console.error(`[${context}]`, message);
+  if (message.includes("row-level security") || message.includes("permission denied")) {
+    return "Você não tem permissão para fazer isso.";
+  }
+  if (message.includes("duplicate key")) return "Já existe um registro com esses dados.";
+  return fallback;
+}
+
 function postError(message: string) {
+  console.error("[postagem]", message);
   return message.includes("row-level security")
     ? "Você só pode publicar em nome do seu próprio perfil de missionário."
-    : message;
+    : "Não foi possível salvar a postagem. Tente de novo em instantes.";
 }
 
 function supportData(data: {
@@ -173,6 +203,10 @@ export async function createPost(formData: FormData) {
 
   const postAsError = await checkPostAs(auth.profile, parsed.data.missionary_id);
   if (postAsError) return { error: postAsError };
+
+  if (!(await withinUserLimit("postagem", auth.profile.id, 30, 60 * 60))) {
+    return { error: "Muitas postagens em pouco tempo. Aguarde um pouco e tente de novo." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.from("posts").insert({
@@ -253,7 +287,7 @@ export async function deletePost(postId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("posts").delete().eq("id", postId);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("deletePost", error.message) };
 
   revalidatePath("/");
   revalidatePath("/dashboard");
@@ -302,7 +336,7 @@ export async function createMissionary(formData: FormData) {
     ...supportData(parsed.data),
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("createMissionary", error.message) };
 
   revalidatePath("/");
   revalidatePath("/dashboard/admin/missionaries");
@@ -356,7 +390,7 @@ export async function updateMissionary(formData: FormData) {
     })
     .eq("id", parsed.data.id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("updateMissionary", error.message) };
 
   revalidatePath("/");
   revalidatePath("/dashboard/admin/missionaries");
@@ -375,7 +409,7 @@ export async function deleteMissionary(id: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("missionaries").delete().eq("id", id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("deleteMissionary", error.message) };
 
   revalidatePath("/");
   revalidatePath("/dashboard/admin/missionaries");
@@ -455,7 +489,7 @@ async function grantAccess(
       email_confirm: true,
     });
     if (createError || !newUser.user) {
-      return { error: createError?.message ?? "Não foi possível criar a conta." };
+      return { error: friendlyError("grantAccess", createError?.message ?? "sem usuário", "Não foi possível criar a conta.") };
     }
     userId = newUser.user.id;
     created = true;
@@ -465,7 +499,7 @@ async function grantAccess(
     .from("profiles")
     .upsert({ id: userId, email, role }, { onConflict: "id" });
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("updateUserRole", error.message) };
   return { created };
 }
 
@@ -500,6 +534,10 @@ export async function uploadImage(
     return { error: "Arquivo deve ter no máximo 5MB" };
   }
 
+  if (!(await withinUserLimit("upload", auth.profile.id, 60, 60 * 60))) {
+    return { error: "Muitos envios em pouco tempo. Aguarde um pouco e tente de novo." };
+  }
+
   const bytes = new Uint8Array(await file.arrayBuffer());
   const realType = detectImageType(bytes);
   if (!realType || !allowedTypes.includes(realType)) {
@@ -519,7 +557,7 @@ export async function uploadImage(
     .from(bucket)
     .upload(path, bytes, { upsert: false, contentType: realType });
 
-  if (uploadError) return { error: uploadError.message };
+  if (uploadError) return { error: friendlyError("uploadImage", uploadError.message, "Não foi possível enviar a foto. Tente de novo.") };
 
   const {
     data: { publicUrl },
@@ -567,7 +605,7 @@ export async function updateOwnMissionary(formData: FormData) {
     })
     .eq("profile_id", auth.profile.id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError("updateOwnMissionary", error.message) };
 
   revalidatePath("/");
   revalidatePath("/missionarios/[id]", "page");

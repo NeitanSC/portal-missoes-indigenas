@@ -1,18 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Alegreya, Alegreya_Sans } from "next/font/google";
 import "./globals.css";
 import { themeScript } from "@/components/layout/ThemeToggle";
 import { ServiceWorker } from "@/components/layout/ServiceWorker";
 
-const dmSans = DM_Sans({
+// Alegreya tem desenho caligráfico e humano, com acentos bem resolvidos
+// para o português; a versão sem serifa da mesma família fica no texto corrido
+const alegreya = Alegreya({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-alegreya",
 });
 
-const fraunces = Fraunces({
+const alegreyaSans = Alegreya_Sans({
   subsets: ["latin"],
-  variable: "--font-fraunces",
-  axes: ["SOFT", "opsz"],
+  weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-alegreya-sans",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#064e3b",
+  themeColor: "#1a2421",
 };
 
 export default function RootLayout({
@@ -51,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${dmSans.variable} ${fraunces.variable} h-full scroll-smooth`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`${alegreya.variable} ${alegreyaSans.variable} h-full scroll-smooth`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
