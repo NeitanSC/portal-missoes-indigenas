@@ -18,7 +18,7 @@ export function Select({ label, error, className, id, children, ...props }: Sele
       <select
         id={selectId}
         className={cn(
-          "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 text-stone-900 focus:border-mata focus:outline-none focus:ring-2 focus:ring-mata/20",
+          "w-full rounded-xl border border-stone-300 bg-surface px-3.5 py-2.5 text-stone-900 focus:border-mata focus:outline-none focus:ring-2 focus:ring-mata/20",
           error && "border-red-500",
           className
         )}

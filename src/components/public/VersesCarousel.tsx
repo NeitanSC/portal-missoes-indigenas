@@ -80,26 +80,34 @@ export function VersesCarousel() {
         touchX.current = null;
       }}
     >
+      <div className="bg-trancado absolute inset-0" aria-hidden />
+      {/* Aspas grandes ao fundo, marcando a citação */}
+      <span
+        className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 select-none font-display text-[14rem] leading-none text-palha/15 sm:text-[18rem]"
+        aria-hidden
+      >
+        “
+      </span>
 
-      <div className="relative mx-auto flex max-w-4xl items-center gap-2 px-3 py-12 sm:gap-6 sm:px-6 sm:py-16">
+      <div className="relative mx-auto flex max-w-5xl items-center gap-2 px-3 py-20 sm:gap-8 sm:px-6 sm:py-28">
         <button
           type="button"
           onClick={() => go(-1)}
           aria-label="Versículo anterior"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-stone-300 ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:text-white dark:text-stone-600"
+          className="hidden h-12 w-12 shrink-0 sm:grid place-items-center rounded-full text-stone-300 ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:text-white dark:text-stone-600"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
 
-        <figure className="min-h-[9.5rem] flex-1 text-center sm:min-h-[8rem]" aria-live={paused ? "polite" : "off"}>
+        <figure className="min-h-[11rem] flex-1 text-center sm:min-h-[10rem]" aria-live={paused ? "polite" : "off"}>
           <blockquote key={index} className="animate-[verso_0.7s_ease-out]">
-            <p className="text-on-dark font-display text-2xl italic leading-snug text-balance sm:text-3xl">
+            <p className="text-on-dark font-display text-[1.7rem] italic leading-snug text-balance sm:text-4xl lg:text-[2.6rem]">
               {verse.text}
             </p>
           </blockquote>
-          <figcaption key={`ref-${index}`} className="mt-4 animate-[verso_0.9s_ease-out] font-medium text-palha">
+          <figcaption key={`ref-${index}`} className="mt-6 animate-[verso_0.9s_ease-out] text-lg font-medium text-palha">
             {verse.ref}
           </figcaption>
         </figure>
@@ -108,15 +116,34 @@ export function VersesCarousel() {
           type="button"
           onClick={() => go(1)}
           aria-label="Próximo versículo"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-stone-300 ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:text-white dark:text-stone-600"
+          className="relative hidden h-12 w-12 shrink-0 sm:grid place-items-center rounded-full text-stone-300 ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:text-white dark:text-stone-600"
         >
+          {/* Anel que se completa até o próximo versículo entrar */}
+          <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+            <circle
+              key={index}
+              cx="20"
+              cy="20"
+              r="18"
+              fill="none"
+              stroke="var(--palha)"
+              strokeWidth="1.5"
+              strokeDasharray="113"
+              strokeDashoffset="113"
+              strokeLinecap="round"
+              style={{
+                animation: `anel-tempo ${INTERVAL}ms linear forwards`,
+                animationPlayState: paused ? "paused" : "running",
+              }}
+            />
+          </svg>
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <path d="M9 18l6-6-6-6" />
           </svg>
         </button>
       </div>
 
-      <div className="relative flex justify-center gap-2 pb-4" role="tablist" aria-label="Escolher versículo">
+      <div className="relative -mt-8 flex justify-center gap-2.5 pb-4" role="tablist" aria-label="Escolher versículo">
         {VERSES.map((v, i) => (
           <button
             key={v.ref}
