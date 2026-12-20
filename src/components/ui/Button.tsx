@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "accent" | "outlineLight";
+type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "accent" | "outlineLight" | "dark";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -21,16 +21,18 @@ const variants: Record<ButtonVariant, string> = {
     "bg-urucum text-white hover:brightness-110 focus-visible:ring-urucum dark:text-jenipapo",
   outlineLight:
     "bg-transparent text-white ring-1 ring-white/30 hover:bg-white/10 focus-visible:ring-white",
+  dark:
+    "bg-jenipapo text-white hover:bg-mata-escura focus-visible:ring-jenipapo dark:bg-stone-800 dark:text-jenipapo dark:hover:bg-stone-900",
 };
 
 const sizes: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 text-sm",
   md: "px-4 py-2 text-sm",
-  lg: "px-6 py-3 text-base",
+  lg: "px-7 py-3.5 text-base",
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,color,transform,filter] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function buttonStyles({
   variant = "primary",
