@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Cocar } from "@/components/ui/Cocar";
 import { isSafeImageUrl } from "@/lib/utils/sanitize";
 
 export function initials(name: string) {
@@ -10,7 +11,7 @@ export function initials(name: string) {
     .join("");
 }
 
-/** Foto do missionário ou, sem foto, as iniciais sobre o grafismo. */
+/** Foto do missionário ou, sem foto, as iniciais sobre o trançado com o cocar ao fundo */
 export function MissionaryPhoto({
   name,
   url,
@@ -37,8 +38,9 @@ export function MissionaryPhoto({
     );
   }
   return (
-    <div className="bg-grafismo flex h-full items-center justify-center">
-      <span className="font-display text-5xl font-semibold text-amber-200/90">{initials(name)}</span>
+    <div className="bg-trancado relative flex h-full flex-col items-center justify-center bg-jenipapo">
+      <Cocar animated={false} className="absolute -bottom-[8%] left-1/2 w-[130%] -translate-x-1/2 opacity-20" />
+      <span className="relative font-display text-6xl font-bold text-palha">{initials(name)}</span>
     </div>
   );
 }

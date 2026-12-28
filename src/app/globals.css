@@ -4,17 +4,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
+  --background: #f3f4ef;
+  --foreground: #1a2421;
   --surface: #ffffff;
+
+  /* Paleta do portal, tirada das tintas e materiais usados nas aldeias:
+     jenipapo (tinta azul-escura da pintura corporal), urucum (vermelho),
+     mata (verde da floresta), palha (trançados) e campo (fundo claro). */
+  --campo: #edeee8;
+  --jenipapo: #1a2421;
+  --mata: #2f5d46;
+  --mata-escura: #234736;
+  --urucum: #a8361e;
+  --palha: #c9a85c;
+  /* Azul da arara-canindé e cinza do gavião-real, as penas mais usadas na plumária
+     dos Gavião (Ikolen) e dos Zoró */
+  --arara: #2a5f8f;
+  --gaviao: #8c8a84;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --color-campo: var(--campo);
+  --color-jenipapo: var(--jenipapo);
+  --color-mata: var(--mata);
+  --color-mata-escura: var(--mata-escura);
+  --color-urucum: var(--urucum);
+  --color-palha: var(--palha);
+  --color-arara: var(--arara);
+  --color-gaviao: var(--gaviao);
+  --font-sans: var(--font-alegreya-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-alegreya), ui-serif, Georgia, serif;
+}
+
+/* Alegreya Sans tem olho pequeno: um passo acima no tamanho base mantém a leitura confortável */
+html {
+  font-size: 106.25%;
 }
 
 body {
@@ -28,9 +55,17 @@ body {
 }
 
 @utility faixa-grafismo {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 8 L6 0 L12 8 L18 0 L24 8' fill='none' stroke='%23b45309' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 8 L6 0 L12 8 L18 0 L24 8' fill='none' stroke='%23a8361e' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-size: 24px 8px;
+}
+
+/* Faixa vertical de pintura corporal: losangos encadeados, como no jenipapo */
+@utility faixa-pintura {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 0 L28 14 L14 28 L0 14 Z' fill='none' stroke='%23edeee8' stroke-opacity='.55' stroke-width='1.5'/%3E%3Cpath d='M14 8 L20 14 L14 20 L8 14 Z' fill='%23c9a85c'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-size: 28px 28px;
+  background-position: center top;
 }
 
 /* Grafismo em tom de pedra, para fundos claros (e escuros) */
@@ -58,7 +93,19 @@ body {
   --color-stone-700: #d9d4cf;
   --color-stone-800: #e9e6e3;
   --color-stone-900: #f6f5f4;
+
+  --campo: #141816;
+  --jenipapo: #0e1311;
+  --mata: #8dbf9f;
+  --mata-escura: #a9d2b7;
+  --urucum: #e3866a;
+  --palha: #c9a85c;
+  --arara: #7fb2dc;
+  --gaviao: #a39f98;
 }
+
+/* Texto sobre fundo jenipapo continua claro no modo escuro. */
+.dark .text-on-dark { color: #f5f5f4; }
 
 /* Tons de destaque pensados para fundo claro ganham versão clara no escuro. */
 .dark :is(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) {
@@ -93,6 +140,85 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+
+/* ---------- Grafismos da plumária e dos trançados ---------- */
+
+/* Trançado de palha de babaçu: tiras que passam por cima e por baixo,
+   como nos cestos feitos nas aldeias. Usado como textura em fundos escuros */
+@utility bg-trancado {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='white' stroke-opacity='.035' stroke-width='6'%3E%3Cpath d='M-10 10 L10 -10 M0 40 L40 0 M30 50 L50 30'/%3E%3C/g%3E%3Cg fill='none' stroke='white' stroke-opacity='.018' stroke-width='6'%3E%3Cpath d='M-10 30 L10 50 M0 0 L40 40 M30 -10 L50 10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Mesmo trançado em tom de pedra, para fundos claros */
+@utility bg-trancado-suave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%2378716c' stroke-opacity='.05' stroke-width='6'%3E%3Cpath d='M-10 10 L10 -10 M0 40 L40 0 M30 50 L50 30'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Fieira de contas: coquinhos de tucumã (escuros) e sementes de urucum,
+   como nos colares e braçadeiras */
+@utility faixa-contas {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 30 10'%3E%3Cpath d='M0 5 H30' stroke='%23c9a85c' stroke-width='1'/%3E%3Ccircle cx='7' cy='5' r='4' fill='%231a2421'/%3E%3Ccircle cx='17' cy='5' r='2.2' fill='%23a8361e'/%3E%3Ccircle cx='24' cy='5' r='2.2' fill='%23a8361e'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 30px 10px;
+}
+
+/* Versão clara da fieira, para fundos escuros */
+@utility faixa-contas-clara {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 30 10'%3E%3Cpath d='M0 5 H30' stroke='%23c9a85c' stroke-opacity='.6' stroke-width='1'/%3E%3Ccircle cx='7' cy='5' r='4' fill='%23c9a85c'/%3E%3Ccircle cx='17' cy='5' r='2.2' fill='%23e3866a'/%3E%3Ccircle cx='24' cy='5' r='2.2' fill='%23e3866a'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 30px 10px;
+}
+
+/* ---------- Movimento ---------- */
+
+/* Penas do cocar se abrindo a partir do aro */
+@keyframes pena-abre {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Balanço leve do cocar, como penas ao vento */
+@keyframes cocar-balanco {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+/* Flutuação dos cartões sobre o topo */
+@keyframes flutua {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Faixa de nomes dos povos rolando sem parar */
+@keyframes faixa-rola {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Anel que marca o tempo até o próximo versículo */
+@keyframes anel-tempo {
+  from { stroke-dashoffset: 113; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Entrada dos blocos ao rolar a página */
+.revelar {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--atraso, 0ms);
+}
+.revelar[data-visivel="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sem JavaScript, tudo aparece normalmente */
+@media (scripting: none) {
+  .revelar { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .revelar { opacity: 1; transform: none; }
 }

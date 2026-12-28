@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Header } from "@/components/layout/Header";
+import { Header, HEADER_OFFSET } from "@/components/layout/Header";
+import { Cocar } from "@/components/ui/Cocar";
 import { Footer } from "@/components/layout/Footer";
 import { MissionaryPhoto } from "@/components/public/MissionaryPhoto";
 import { PostCard } from "@/components/public/PostCard";
 import { SupportBox } from "@/components/public/SupportBox";
-import { Cantos, Divisor } from "@/components/ui/Ornamentos";
 import { createClient } from "@/lib/supabase/server";
 import { isSafeImageUrl } from "@/lib/utils/sanitize";
 import {
@@ -77,63 +77,62 @@ export default async function MissionaryPage({ params }: PageProps) {
     <>
       <Header />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-emerald-950 text-white">
-          <div className="bg-grafismo absolute inset-0" aria-hidden />
-          <div className="faixa-grafismo absolute inset-x-0 bottom-0 h-2 opacity-70" aria-hidden />
-          <div className="relative mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:grid-cols-[220px_1fr] sm:items-center sm:py-16">
-            <div className="relative mx-auto aspect-square w-48 overflow-hidden rounded-2xl bg-emerald-900 ring-4 ring-amber-300/20 sm:w-full">
-              <MissionaryPhoto name={missionary.name} url={missionary.photo_url} sizes="220px" priority />
-              <Cantos className="text-amber-200/80 drop-shadow" size="h-7 w-7" />
+        <section className={`text-on-dark relative isolate overflow-hidden bg-jenipapo text-white ${HEADER_OFFSET}`}>
+          <div className="bg-trancado absolute inset-0 -z-10" aria-hidden />
+          <Cocar
+            animated={false}
+            className="pointer-events-none absolute -bottom-20 -right-28 -z-10 hidden w-[40rem] opacity-[0.12] md:block"
+          />
+          <div className="mx-auto grid max-w-5xl gap-8 px-4 pb-14 pt-12 sm:grid-cols-[240px_1fr] sm:items-end sm:pb-20 sm:pt-16">
+            <div className="relative mx-auto aspect-square w-52 overflow-hidden rounded-3xl bg-jenipapo shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] ring-1 ring-palha/40 sm:w-full">
+              <MissionaryPhoto name={missionary.name} url={missionary.photo_url} sizes="240px" priority />
             </div>
             <div className="text-center sm:text-left">
-              <Link href="/#missoes" className="text-sm text-emerald-200 hover:text-white">
-                ← Todos os missionários
+              <Link href="/#missoes" className="text-stone-300 underline-offset-4 hover:text-palha hover:underline dark:text-stone-600">
+                Todos os missionários
               </Link>
-              <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">{missionary.name}</h1>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-emerald-100 sm:justify-start">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                  <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" />
-                  <circle cx="12" cy="10" r="2.5" />
-                </svg>
-                {missionary.location}
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] text-white text-balance sm:text-6xl">
+                {missionary.name}
+              </h1>
+              <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-lg text-stone-300 sm:justify-start dark:text-stone-600">
                 {missionary.people_group && (
-                  <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200">
+                  <span className="rounded-full bg-urucum px-3.5 py-1 text-base font-medium text-white dark:text-jenipapo">
                     Povo {missionary.people_group}
                   </span>
                 )}
-                {missionary.organization && (
-                  <span className="rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-emerald-100">
-                    {missionary.organization}
-                  </span>
-                )}
-              </div>
+                <span>{missionary.location}</span>
+              </p>
+              {missionary.organization && <p className="mt-1 text-stone-400 dark:text-stone-500">{missionary.organization}</p>}
             </div>
           </div>
+          <div className="faixa-contas-clara h-2.5 opacity-80" aria-hidden />
         </section>
 
-        <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 lg:grid-cols-[1fr_340px]">
+        <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 lg:grid-cols-[1fr_340px]">
           <div className="space-y-10">
             {missionary.bio && (
               <section>
-                <h2 className="font-display text-2xl font-semibold text-stone-900">Sobre</h2>
-                <p className="mt-3 whitespace-pre-wrap leading-relaxed text-stone-700">{missionary.bio}</p>
+                <h2 className="font-display text-3xl font-bold text-jenipapo dark:text-stone-900">Sobre</h2>
+                <p className="mt-3 max-w-[68ch] whitespace-pre-wrap text-lg leading-relaxed text-stone-700">{missionary.bio}</p>
               </section>
             )}
 
             <section>
-              <h2 className="font-display text-2xl font-semibold text-stone-900">Mural</h2>
-              <p className="mt-1 text-sm text-stone-500">
+              <h2 className="font-display text-3xl font-bold text-jenipapo dark:text-stone-900">Mural</h2>
+              <p className="mt-1 text-stone-500">
                 {posts.length === 0
                   ? "Ainda sem publicações."
-                  : `${posts.length} publicação(ões)${prayers ? `, ${prayers} pedido(s) de oração` : ""}.`}
+                  : `${posts.length} ${posts.length === 1 ? "publicação" : "publicações"}${
+                      prayers ? `, ${prayers} ${prayers === 1 ? "pedido" : "pedidos"} de oração` : ""
+                    }.`}
               </p>
-              <div className="mt-6 space-y-6">
-                {posts.map((post) => (
-                  <PostCard key={post.id} post={post} showMissionary={false} />
-                ))}
-              </div>
+              {posts.length > 0 && (
+                <div className="mt-5 space-y-5">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} showMissionary={false} />
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 
@@ -144,13 +143,12 @@ export default async function MissionaryPage({ params }: PageProps) {
               supportUrl={missionary.support_url}
               organization={missionary.organization}
             />
-            <div className="rounded-2xl border border-stone-200 bg-surface p-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-amber-700">Ore por este trabalho</p>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            <div className="rounded-3xl bg-surface p-6 ring-1 ring-stone-200">
+              <h2 className="font-display text-xl font-bold text-jenipapo dark:text-stone-900">Ore por este trabalho</h2>
+              <p className="mt-2 leading-relaxed text-stone-600">
                 Acompanhe os pedidos de oração no mural e interceda por {missionary.name.split(" ")[0]}, pela
                 família e pelo povo atendido.
               </p>
-              <Divisor className="mt-4" />
             </div>
           </div>
         </div>

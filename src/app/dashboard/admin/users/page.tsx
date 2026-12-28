@@ -1,10 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/data";
 import { Card } from "@/components/ui/Card";
 import { UserInviteForm } from "@/components/dashboard/UserInviteForm";
 import { AccessRequestList } from "@/components/dashboard/AccessRequestList";
 import type { AccessRequest, Profile } from "@/types/database";
 
 export default async function AdminUsersPage() {
+  await requireAdmin();
   const supabase = await createClient();
 
   const [{ data: users }, { data: requests }] = await Promise.all([

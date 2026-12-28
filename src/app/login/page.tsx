@@ -4,22 +4,25 @@ import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Logo } from "@/components/layout/Header";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Cantos } from "@/components/ui/Ornamentos";
+import { Cocar } from "@/components/ui/Cocar";
 
 export const metadata: Metadata = { title: "Entrar" };
 
 export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-emerald-950 text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
-        <div className="bg-grafismo absolute inset-0" aria-hidden />
-        <div className="pointer-events-none absolute inset-5 rounded-2xl border border-amber-300/15" aria-hidden />
-        <Cantos className="text-amber-300/60" size="h-16 w-16" inset="5" />
-        <div className="relative max-w-md pb-6 pl-6">
-          <p className="font-display text-3xl font-semibold leading-snug">
+      <aside className="text-on-dark relative hidden overflow-hidden bg-jenipapo text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
+        <div className="bg-trancado absolute inset-0" aria-hidden />
+        <div
+          className="absolute -left-32 top-1/3 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(168_54_30/0.45),transparent)]"
+          aria-hidden
+        />
+        <Cocar className="absolute left-1/2 top-[14%] w-[85%] -translate-x-1/2" />
+        <div className="relative max-w-md pb-6">
+          <p className="font-display text-4xl italic leading-snug">
             “Ide por todo o mundo e pregai o evangelho a toda criatura.”
           </p>
-          <p className="mt-3 text-sm text-emerald-200">Marcos 16:15</p>
+          <p className="mt-3 font-medium text-palha">Marcos 16:15</p>
         </div>
       </aside>
 
@@ -32,9 +35,9 @@ export default function LoginPage() {
           </Suspense>
           <Link
             href="/"
-            className="mt-8 inline-block text-sm text-stone-500 hover:text-emerald-800"
+            className="mt-8 inline-block text-sm text-stone-500 hover:text-mata"
           >
-            ← Voltar ao portal
+            Voltar ao portal
           </Link>
         </div>
       </main>

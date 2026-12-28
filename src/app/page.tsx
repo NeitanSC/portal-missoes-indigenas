@@ -5,6 +5,7 @@ import { MissionariesSection } from "@/components/public/MissionariesSection";
 import { FeedSection } from "@/components/public/FeedSection";
 import { createClient } from "@/lib/supabase/server";
 import { VersesCarousel } from "@/components/public/VersesCarousel";
+import { PeoplesMarquee } from "@/components/public/PeoplesMarquee";
 import { PUBLIC_MISSIONARY_COLUMNS, type PostWithAuthor, type PublicMissionary } from "@/types/database";
 
 export const revalidate = 60;
@@ -42,9 +43,10 @@ export default async function HomePage() {
     <>
       <Header />
       <main>
-        <HeroSection missionaryCount={missionaries.length} postCount={posts.length} />
-        <VersesCarousel />
+        <HeroSection missionaries={missionaries} />
+        <PeoplesMarquee missionaries={missionaries} />
         <MissionariesSection missionaries={missionaries} />
+        <VersesCarousel />
         <FeedSection posts={posts} />
       </main>
       <Footer />

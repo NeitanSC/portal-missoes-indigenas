@@ -1,7 +1,7 @@
 /* Service worker do Portal de Missões Indígenas.
    Guarda páginas e imagens já vistas para abrir rápido e funcionar
    mesmo com internet fraca ou sem conexão. */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `paginas-${VERSION}`;
 const STATIC = `estaticos-${VERSION}`;
 const IMAGES = `imagens-${VERSION}`;
@@ -30,8 +30,17 @@ async function trimCache(name, max) {
   for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
 }
 
+// Painel, login e retorno do login nunca são guardados no aparelho.
+const PRIVATE_PREFIXES = ["/dashboard", "/auth", "/login", "/solicitar-acesso", "/api"];
+
 function isPrivate(url) {
-  return url.pathname.startsWith("/dashboard") || url.pathname.startsWith("/auth") || url.pathname.startsWith("/login");
+  return PRIVATE_PREFIXES.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"));
+}
+
+// Só guarda páginas públicas do próprio site que responderam direto (sem
+// redirecionamento, que poderia levar ao login ou ao painel).
+function isCacheable(response) {
+  return response.ok && !response.redirected && response.type === "basic";
 }
 
 self.addEventListener("fetch", (event) => {
@@ -50,7 +59,7 @@ self.addEventListener("fetch", (event) => {
             fetch(request),
             new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 6000)),
           ]);
-          if (response.ok) {
+          if (isCacheable(response) && !isPrivate(new URL(response.url))) {
             cache.put(request, response.clone());
             trimCache(PAGES, 30);
           }
